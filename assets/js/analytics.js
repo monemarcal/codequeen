@@ -1,0 +1,408 @@
+/*==================================
+* Google Analytics 4 - custom event layer
+* Property: G-K6S4FL1T02
+*
+* The base gtag.js snippet lives in the <head> of index.html and handles
+* page_view plus GA4 Enhanced Measurement. This file adds the site-specific
+* events on top of it.
+*
+* Add ?ga_debug=1 to the URL to mirror every event to the console.
+==================================== */
+
+(function () {
+	"use strict";
+
+	/*=========== TABLE OF CONTENTS ===========
+	1. Helpers
+	2. Language toggle
+	3. Section views
+	4. Vertical scroll depth
+	5. Timeline (horizontal scroll + item views + engagement)
+	6. Link clicks (nav, download, outbound, contact)
+	7. Scroll to top
+	8. Time on page
+	9. Engagement summary on exit
+	10. JavaScript errors
+	======================================*/
+
+	// 1. Helpers
+
+		var DEBUG = /[?&]ga_debug=1/.test(window.location.search);
+
+		function track(name, params) {
+			params = params || {};
+			// gtag is missing when an ad blocker strips googletagmanager.com.
+			if (typeof window.gtag !== "function") {
+				if (DEBUG) { console.log("[GA4 blocked]", name, params); }
+				return;
+			}
+			window.gtag("event", name, params);
+			if (DEBUG) { console.log("[GA4]", name, params); }
+		}
+
+		// GA4 truncates parameter values at 100 characters.
+		function clean(text, max) {
+			if (!text) { return ""; }
+			var value = String(text).replace(/\s+/g, " ").trim();
+			max = max || 100;
+			return value.length > max ? value.slice(0, max - 1) + "…" : value;
+		}
+
+		// Reads only the language block currently on screen, so reports show
+		// the label the visitor actually saw.
+		function visibleText(el) {
+			if (!el) { return ""; }
+			var active = el.querySelector(".lang-block.active");
+			return clean(active ? active.textContent : el.textContent);
+		}
+
+		function currentLang() {
+			return document.documentElement.lang || "en";
+		}
+
+		var observed = {};
+
+		// Fires a callback the first time an element enters the viewport.
+		// Handles clipping by scroll containers, so it also covers the
+		// horizontally scrolling timeline.
+		function onFirstView(el, key, callback) {
+			if (!el || !("IntersectionObserver" in window) || observed[key]) { return; }
+			var observer = new IntersectionObserver(function (entries) {
+				entries.forEach(function (entry) {
+					if (entry.isIntersecting && !observed[key]) {
+						observed[key] = true;
+						observer.disconnect();
+						callback();
+					}
+				});
+			}, { threshold: 0.4 });
+			observer.observe(el);
+		}
+
+	// 2. Language toggle
+
+		// Called from the delegated click handler in section 6. jquery.sticky
+		// clones the header, so a listener bound straight to the button is
+		// thrown away with the original node — everything in the header has to
+		// be tracked by delegation from document.
+		//
+		// The button carries an inline onclick="toggleLang()" that runs first;
+		// the deferred read picks up the already-switched state.
+		function trackLanguageToggle() {
+			var from = currentLang();
+			window.setTimeout(function () {
+				var to = currentLang();
+				if (from === to) { return; }
+				track("language_change", {
+					from_language: from,
+					to_language: to
+				});
+				if (typeof window.gtag === "function") {
+					window.gtag("set", "user_properties", {
+						preferred_language: to
+					});
+				}
+			}, 0);
+		}
+
+	// 3. Section views
+
+		var SECTIONS = {
+			"welcome-hero": "hero",
+			"about": "about",
+			"timeline": "timeline",
+			"footer-copyright": "footer"
+		};
+
+		Object.keys(SECTIONS).forEach(function (id) {
+			var section = document.getElementById(id);
+			onFirstView(section, "section:" + id, function () {
+				track("section_view", {
+					section_name: SECTIONS[id],
+					page_language: currentLang()
+				});
+			});
+		});
+
+	// 4. Vertical scroll depth
+
+		// Enhanced Measurement only reports 90%; these fill in the curve.
+		var depthMilestones = [25, 50, 75, 100];
+		var depthSent = {};
+		var maxDepth = 0;
+
+		function readScrollDepth() {
+			var doc = document.documentElement;
+			var scrollable = doc.scrollHeight - window.innerHeight;
+			if (scrollable <= 0) { return; }
+			var percent = Math.min(100, Math.round((window.pageYOffset / scrollable) * 100));
+			if (percent > maxDepth) { maxDepth = percent; }
+			depthMilestones.forEach(function (milestone) {
+				if (percent >= milestone && !depthSent[milestone]) {
+					depthSent[milestone] = true;
+					track("scroll_depth", { percent_scrolled: milestone });
+				}
+			});
+		}
+
+	// 5. Timeline (horizontal scroll + item views + engagement)
+
+		// .timeline-section is the overflow-x container; .timeline-container is
+		// the flex row inside it.
+		var timelineScroller = document.querySelector(".timeline-section");
+		var timelineMilestones = [25, 50, 75, 100];
+		var timelineSent = {};
+		var maxTimelineDepth = 0;
+
+		function readTimelineScroll() {
+			if (!timelineScroller) { return; }
+			var scrollable = timelineScroller.scrollWidth - timelineScroller.clientWidth;
+			// Zero on mobile, where the timeline stacks vertically instead.
+			if (scrollable <= 0) { return; }
+			var percent = Math.min(100, Math.round((timelineScroller.scrollLeft / scrollable) * 100));
+			if (percent > maxTimelineDepth) { maxTimelineDepth = percent; }
+			timelineMilestones.forEach(function (milestone) {
+				if (percent >= milestone && !timelineSent[milestone]) {
+					timelineSent[milestone] = true;
+					track("timeline_scroll", { percent_scrolled: milestone });
+				}
+			});
+		}
+
+		if (timelineScroller) {
+			timelineScroller.addEventListener("scroll", throttle(readTimelineScroll, 250), true);
+		}
+
+		// Year range is the one label that survives a language switch, so it
+		// doubles as the item's stable id across PT and EN sessions.
+		function timelineItemId(item, index) {
+			var heading = item.querySelector("h3");
+			var base = "";
+			if (heading) {
+				var pt = heading.querySelector(".lang-pt");
+				base = (pt || heading).textContent || "";
+			}
+			var match = base.match(/\d{4}(?:\s*[–—-]\s*(?:\d{4}|Presente))?/);
+			return match ? clean(match[0], 40).replace(/\s+/g, "") : "item-" + (index + 1);
+		}
+
+		var timelineItems = document.querySelectorAll(".timeline-item");
+
+		timelineItems.forEach(function (item, index) {
+			var id = timelineItemId(item, index);
+			var position = index + 1;
+			var heading = item.querySelector("h3");
+
+			onFirstView(item, "timeline-item:" + index, function () {
+				track("timeline_item_view", {
+					item_id: id,
+					item_position: position,
+					item_title: visibleText(heading),
+					page_language: currentLang()
+				});
+			});
+
+			// A deliberate pause on one card is the strongest signal of
+			// interest this page can offer.
+			var dwellTimer = null;
+			var dwellSent = false;
+
+			item.addEventListener("mouseenter", function () {
+				if (dwellSent) { return; }
+				dwellTimer = window.setTimeout(function () {
+					dwellSent = true;
+					track("timeline_item_engage", {
+						item_id: id,
+						item_position: position,
+						item_title: visibleText(heading),
+						engagement_type: "dwell"
+					});
+				}, 2000);
+			});
+
+			item.addEventListener("mouseleave", function () {
+				if (dwellTimer) {
+					window.clearTimeout(dwellTimer);
+					dwellTimer = null;
+				}
+			});
+
+			item.addEventListener("click", function () {
+				track("timeline_item_engage", {
+					item_id: id,
+					item_position: position,
+					item_title: visibleText(heading),
+					engagement_type: "click"
+				});
+			});
+		});
+
+	// 6. Link clicks (nav, download, outbound, contact)
+
+		var DOWNLOAD_EXT = /\.(pdf|docx?|xlsx?|pptx?|zip|rar|csv|txt|mp4|mp3)$/i;
+
+		// Capture phase, because jQuery calls preventDefault() on the smooth-scroll
+		// menu links before the event would reach a bubbling listener.
+		document.addEventListener("click", function (event) {
+			if (!event.target || !event.target.closest) { return; }
+
+			if (event.target.closest("#lang-btn, .lang-toggle-btn")) {
+				trackLanguageToggle();
+				return;
+			}
+
+			if (event.target.closest(".return-to-top")) {
+				track("scroll_to_top", { percent_scrolled: maxDepth });
+				return;
+			}
+
+			var link = event.target.closest("a");
+			if (!link) { return; }
+
+			var href = link.getAttribute("href") || "";
+			var label = visibleText(link) || clean(link.getAttribute("aria-label"));
+
+			// In-page navigation (the [My Digital Lab] menu item).
+			if (href.charAt(0) === "#" && href.length > 1) {
+				track("nav_click", {
+					link_text: label,
+					link_target: clean(href, 40),
+					page_language: currentLang()
+				});
+				return;
+			}
+
+			if (/^mailto:/i.test(href)) {
+				track("contact_click", { contact_method: "email" });
+				return;
+			}
+
+			if (/^tel:/i.test(href)) {
+				track("contact_click", { contact_method: "phone" });
+				return;
+			}
+
+			if (/^https?:\/\/(wa\.me|api\.whatsapp\.com)/i.test(href)) {
+				track("contact_click", { contact_method: "whatsapp" });
+				return;
+			}
+
+			// Resumes and other assets under assets/download/.
+			if (DOWNLOAD_EXT.test(href.split("?")[0])) {
+				var file = href.split("?")[0].split("/").pop();
+				track("file_download", {
+					file_name: clean(file, 100),
+					file_extension: (file.split(".").pop() || "").toLowerCase(),
+					link_text: label,
+					page_language: currentLang()
+				});
+				return;
+			}
+
+			// Outbound: LinkedIn and friends, whenever they get added.
+			if (/^https?:\/\//i.test(href) && link.hostname && link.hostname !== window.location.hostname) {
+				track("click", {
+					link_url: clean(href, 100),
+					link_domain: clean(link.hostname, 100),
+					link_text: label,
+					outbound: true
+				});
+			}
+		}, true);
+
+	// 7. Scroll to top — see the delegated handler in section 6
+
+	// 8. Time on page
+
+		// Counts only time the tab is actually visible, so a page left open in
+		// a background tab does not inflate the numbers.
+		var TIME_MILESTONES = [15, 30, 60, 120, 300];
+		var engagedSeconds = 0;
+		var timeSent = {};
+
+		window.setInterval(function () {
+			if (document.visibilityState !== "visible") { return; }
+			engagedSeconds += 1;
+			TIME_MILESTONES.forEach(function (milestone) {
+				if (engagedSeconds >= milestone && !timeSent[milestone]) {
+					timeSent[milestone] = true;
+					track("time_on_page", { engaged_seconds: milestone });
+				}
+			});
+		}, 1000);
+
+	// 9. Engagement summary on exit
+
+		// One row per visit tying together how far they read, how much of the
+		// timeline they explored, and how long they stayed.
+		var summarySent = false;
+
+		function sendSummary() {
+			if (summarySent) { return; }
+			summarySent = true;
+			track("page_engagement", {
+				engaged_seconds: engagedSeconds,
+				percent_scrolled: maxDepth,
+				timeline_percent_scrolled: maxTimelineDepth,
+				page_language: currentLang()
+			});
+		}
+
+		document.addEventListener("visibilitychange", function () {
+			if (document.visibilityState === "hidden") { sendSummary(); }
+		});
+		window.addEventListener("pagehide", sendSummary);
+
+	// 10. JavaScript errors
+
+		window.addEventListener("error", function (event) {
+			track("exception", {
+				description: clean(
+					(event.message || "error") + " @ " +
+					(event.filename || "?") + ":" + (event.lineno || 0)
+				),
+				fatal: false
+			});
+		});
+
+		window.addEventListener("unhandledrejection", function (event) {
+			var reason = event.reason;
+			track("exception", {
+				description: clean("unhandled rejection: " + (
+					reason && reason.message ? reason.message : reason
+				)),
+				fatal: false
+			});
+		});
+
+	// Shared throttle + scroll wiring
+
+		function throttle(fn, wait) {
+			var last = 0;
+			var timer = null;
+			return function () {
+				var now = Date.now();
+				var remaining = wait - (now - last);
+				if (remaining <= 0) {
+					last = now;
+					fn();
+				} else if (!timer) {
+					timer = window.setTimeout(function () {
+						timer = null;
+						last = Date.now();
+						fn();
+					}, remaining);
+				}
+			};
+		}
+
+		window.addEventListener("scroll", throttle(readScrollDepth, 250), { passive: true });
+		window.addEventListener("resize", throttle(readTimelineScroll, 500));
+
+		// Short pages and deep links can already be at a milestone on load.
+		readScrollDepth();
+
+		if (DEBUG) {
+			console.log("[GA4] event layer ready — G-K6S4FL1T02");
+		}
+})();
