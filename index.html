@@ -27,6 +27,23 @@
     });
   </script>
 
+  <!-- My Path carousel: @tgoliveira/horizontal-carousel and its React peers.
+       This site has no bundler, so the bare specifiers its ESM build imports
+       are resolved here. ?external=react,react-dom keeps a single React copy.
+       The trailing-slash entries matter: the package's build imports
+       react/jsx-runtime, which a bare "react" mapping alone cannot resolve. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@19.2.4",
+      "react/": "https://esm.sh/react@19.2.4/",
+      "react-dom": "https://esm.sh/react-dom@19.2.4",
+      "react-dom/": "https://esm.sh/react-dom@19.2.4/",
+      "@tgoliveira/horizontal-carousel": "https://esm.sh/@tgoliveira/horizontal-carousel@0.1.1?external=react,react-dom"
+    }
+  }
+  </script>
+
   <link href="https://fonts.googleapis.com/css?family=Poppins:100,200,300,400,500,600,700,800,900&subset=devanagari,latin-ext" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <title>Si Marçal</title>
@@ -167,74 +184,8 @@
         <span class="arrow-icon">&#8594;</span>
       </span>
     </div>
-    <div class="timeline-container">
-
-      <div class="timeline-item">
-        <h3>2025 — Sr. Product Manager · RecargaPay</h3>
-        <p><span class="lang-block lang-pt">Liderança de produtos digitais com foco em integrações complexas, estratégias regulatórias e soluções centradas no usuário, especialmente no ecossistema financeiro e de pagamentos.</span><span class="lang-block lang-en active">Leadership of digital products focused on complex integrations, regulatory strategies, and user-centered solutions, especially in the financial and payments ecosystem.</span></p>
-        <span><span class="lang-block lang-pt">Fintech · Estratégia de Produto · Inovação Regulada · Digital Wallet · C-Level Alignment</span><span class="lang-block lang-en active">Fintech · Product Strategy · Regulated Innovation · Digital Wallet · C-Level Alignment</span></span>
-      </div>
-
-      <div class="timeline-item">
-        <h3>2022–2025 — Biz Dev Products Manager · RecargaPay</h3>
-        <p><span class="lang-block lang-pt">Responsável por orquestrar projetos de alto impacto envolvendo novas fontes de receita, negociação com parceiros, estruturação de jornadas digitais e uso intensivo de dados para suportar decisões de negócio.</span><span class="lang-block lang-en active">Responsible for orchestrating high-impact projects involving new revenue streams, partner negotiations, structuring digital journeys, and intensive use of data to support business decisions.</span></p>
-        <span><span class="lang-block lang-pt">Product-Led Growth · APIs · Operações Financeiras · Negociação Estratégica · Go-to-Market</span><span class="lang-block lang-en active">Product-Led Growth · APIs · Financial Operations · Strategic Negotiation · Go-to-Market</span></span>
-      </div>
-
-      <div class="timeline-item">
-        <h3>2019–2022 — Product Owner · RecargaPay</h3>
-        <p><span class="lang-block lang-pt">Atuação full-cycle na liderança de verticais de produtos como seguros, gás e transporte, conectando visão estratégica ao delivery técnico em ambientes de inovação contínua.</span><span class="lang-block lang-en active">Full-cycle role leading product verticals such as insurance, gas, and transport, connecting strategic vision to technical delivery in continuous innovation environments.</span></p>
-        <span><span class="lang-block lang-pt">Growth Hacking · Multivertical App · Digital Expansion · Design Thinking · Ciclo de Vida do Produto</span><span class="lang-block lang-en active">Growth Hacking · Multivertical App · Digital Expansion · Design Thinking · Product Lifecycle</span></span>
-      </div>
-
-      <div class="timeline-item">
-        <h3><span class="lang-block lang-pt">2024–Presente — Coordenadora GT Produto · Women Leaders in Fintechs</span><span class="lang-block lang-en active">2024–Present — Product WG Coordinator · Women Leaders in Fintechs</span></h3>
-        <p><span class="lang-block lang-pt">Atuação voluntária promovendo liderança feminina no setor de fintechs por meio de conteúdo, eventos e redes de apoio.</span><span class="lang-block lang-en active">Volunteer work promoting female leadership in the fintech sector through content, events, and support networks.</span></p>
-        <span><span class="lang-block lang-pt">Liderança Feminina · Comunidade · Mentoria Estratégica · Diversidade Executiva</span><span class="lang-block lang-en active">Female Leadership · Community · Strategic Mentorship · Executive Diversity</span></span>
-      </div>
-
-      <div class="timeline-item">
-        <h3>2006–2018 — Founder &amp; CEO · Blume Design</h3>
-        <p><span class="lang-block lang-pt">Fundadora de consultoria em inovação, atuando no desenho de soluções digitais e branding para grandes marcas. Projetos com GPA, Citibank, Safra e Prefeitura de São Paulo.</span><span class="lang-block lang-en active">Founder of an innovation consultancy, working on digital solutions and branding for major brands. Projects with GPA, Citibank, Safra, and the City of São Paulo.</span></p>
-        <span><span class="lang-block lang-pt">Consultoria Estratégica · UX/UI · Digital Business · Design Thinking · Portfólio de Impacto</span><span class="lang-block lang-en active">Strategic Consulting · UX/UI · Digital Business · Design Thinking · Impact Portfolio</span></span>
-      </div>
-
-      <div class="timeline-item">
-        <h3>2016–2018 — COO · TecleTaxi (Grupo Human Bios)</h3>
-        <p><span class="lang-block lang-pt">Responsável pela estruturação do plano de negócios, captação de R$ 4 milhões, lançamento de produto digital para mobilidade corporativa e liderança de operação full-stack.</span><span class="lang-block lang-en active">Responsible for structuring the business plan, raising R$ 4 million, launching a digital product for corporate mobility, and leading full-stack operations.</span></p>
-        <span><span class="lang-block lang-pt">Mobility Tech · Captação de Recursos · MVP · Go-to-Market Lean · Branding Estratégico</span><span class="lang-block lang-en active">Mobility Tech · Fundraising · MVP · Go-to-Market Lean · Strategic Branding</span></span>
-      </div>
-
-      <div class="timeline-item">
-        <h3>2012–2016 — Co-founder &amp; CPO · FrontPay</h3>
-        <p><span class="lang-block lang-pt">Liderou a concepção de um app de pagamentos digitais para empresas e unbanked. Conduziu modelagem, parcerias jurídicas e estruturação de MVP funcional.</span><span class="lang-block lang-en active">Led the conception of a digital payments app for businesses and the unbanked. Conducted modeling, legal partnerships, and functional MVP structuring.</span></p>
-        <span>Fintech Early Stage · B2B Payments · Product Design · Mobile Banking · MVP Thinking</span>
-      </div>
-
-      <div class="timeline-item">
-        <h3><span class="lang-block lang-pt">2006–2012 — Projetos Digitais · BRQ, Kiman, Emphasys, Programmers</span><span class="lang-block lang-en active">2006–2012 — Digital Projects · BRQ, Kiman, Emphasys, Programmers</span></h3>
-        <p><span class="lang-block lang-pt">Atuação como designer digital, líder de produto e coordenadora de hubs em projetos com Mercedes-Benz, Citibank, Caixa, Santander, BB, FGV e Governo.</span><span class="lang-block lang-en active">Worked as digital designer, product lead, and hub coordinator on projects with Mercedes-Benz, Citibank, Caixa, Santander, BB, FGV, and Government.</span></p>
-        <span><span class="lang-block lang-pt">UX Estratégico · Portais Corporativos · Banca e Varejo · Gestão de Ciclo de Vida</span><span class="lang-block lang-en active">Strategic UX · Corporate Portals · Banking &amp; Retail · Lifecycle Management</span></span>
-      </div>
-
-      <div class="timeline-item">
-        <h3><span class="lang-block lang-pt">2003–2005 — Gerente de Produtos Digitais · FGV</span><span class="lang-block lang-en active">2003–2005 — Digital Products Manager · FGV</span></h3>
-        <p><span class="lang-block lang-pt">Criadora do GVConsult, conduziu transformação digital de grandes clientes como EDP, SAP, FIESP e SEBRAE, antes mesmo da consolidação do Scrum no Brasil.</span><span class="lang-block lang-en active">Creator of GVConsult, led digital transformation for major clients such as EDP, SAP, FIESP, and SEBRAE, even before Scrum was established in Brazil.</span></p>
-        <span><span class="lang-block lang-pt">GovTech · Educação · Knowledge Design · Consultoria Executiva</span><span class="lang-block lang-en active">GovTech · Education · Knowledge Design · Executive Consulting</span></span>
-      </div>
-
-      <div class="timeline-item">
-        <h3><span class="lang-block lang-pt">2000–2003 — Coordenação de Marketing e Professora Convidada · FGV</span><span class="lang-block lang-en active">2000–2003 — Marketing Coordination and Guest Lecturer · FGV</span></h3>
-        <p><span class="lang-block lang-pt">Implementou portais pioneiros no Brasil e ministrou uma das primeiras disciplinas de Internet Business no país.</span><span class="lang-block lang-en active">Implemented pioneering portals in Brazil and taught one of the country’s first Internet Business courses.</span></p>
-        <span><span class="lang-block lang-pt">Internet como Ambiente de Negócios · Inovação Acadêmica</span><span class="lang-block lang-en active">Internet as Business Environment · Academic Innovation</span></span>
-      </div>
-
-      <div class="timeline-item">
-        <h3><span class="lang-block lang-pt">1999–2000 — Relações Públicas · Unicomm Digital</span><span class="lang-block lang-en active">1999–2000 — Public Relations · Unicomm Digital</span></h3>
-        <p><span class="lang-block lang-pt">Atuação em projetos de comunicação e eventos estratégicos voltados à liderança empresarial e inovação digital emergente.</span><span class="lang-block lang-en active">Worked on communication projects and strategic events focused on business leadership and emerging digital innovation.</span></p>
-        <span><span class="lang-block lang-pt">Eventos C-Level · Estratégia de Comunicação · Jovem Aprendiz</span><span class="lang-block lang-en active">C-Level Events · Communication Strategy · Young Talent</span></span>
-      </div>
-
+    <div class="timeline-carousel-mount">
+      <div id="timeline-carousel"></div>
     </div>
   </section>
 
@@ -278,6 +229,7 @@
     // Ensure EN is active on load
     applyLang('en');
   </script>
+  <script type="module" src="assets/js/timeline-carousel.js"></script>
   <script src="assets/js/analytics.js"></script>
 </body>
 </html>
