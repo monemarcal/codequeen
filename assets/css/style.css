@@ -209,10 +209,26 @@ nav.navbar.bootsnav .navbar-toggle i{color: #d92cf9;}
 /*.header-text-area*/
 .header-text h2 {
     color: #fff;
-    font-size: 33px;
+    font-size: clamp(20px, 5vw, 33px);
     font-weight: 700;
     text-transform: uppercase;
     line-height: 1.5;
+}
+
+/* The subject's face sits between roughly 18% and 45% of the photo, and her
+   neck ends near 59% of it. Centring the copy laid it across her face, so the
+   block is anchored below that line instead. Expressed as a percentage of the
+   hero's height so it holds at every breakpoint, and .container keeps its own
+   Bootstrap width. */
+.welcome-hero .container {
+    position: absolute;
+    top: 60%;
+    left: 50%;
+    transform: translateX(-50%);
+    /* Absolute positioning makes .container shrink to its content, and
+       Bootstrap only gives it an explicit width from 768px up -- without this
+       the copy collapsed into a ~150px column on phones. */
+    width: 100%;
 }
 .header-text h2 span {color: #E00966;}
 .header-text p {
@@ -815,8 +831,10 @@ span.single-timeline-horizontal.spacial-horizontal-line {width: 88px;}
 ===============================*/
 #scroll-Top  .return-to-top {
     position: fixed;
-    right: 30px;
-    bottom: 30px;
+    right: 20px;
+    /* Flush with the bottom edge, lifted only by the home indicator on
+       devices that report one. */
+    bottom: env(safe-area-inset-bottom, 0px);
     display: none;
     width: 40px;
     line-height: 40px;
@@ -926,7 +944,7 @@ span.single-timeline-horizontal.spacial-horizontal-line {width: 88px;}
    carousel viewport, which clips on both axes. */
 .timeline-slide {
   display: flex;
-  padding: 14px 0.75rem 34px;
+  padding: 14px 12px 34px;
 }
 
 /*=========== Card ===========*/
@@ -934,7 +952,7 @@ span.single-timeline-horizontal.spacial-horizontal-line {width: 88px;}
 .timeline-item {
   flex: 1;
   background-color: #fff;
-  padding: 24px;
+  padding: 28px;
   border-radius: 16px;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
   white-space: normal;
@@ -950,25 +968,25 @@ span.single-timeline-horizontal.spacial-horizontal-line {width: 88px;}
 }
 
 .timeline-item h3 {
-  font-size: 1.05rem;
+  font-size: 17px;
   font-weight: 600;
   color: #2e2e2e;
-  margin-bottom: 0.5rem;
-  line-height: 1.4;
+  margin-bottom: 10px;
+  line-height: 1.45;
 }
 
 .timeline-item p {
-  font-size: 0.95rem;
+  font-size: 15px;
   color: #444;
-  line-height: 1.6;
-  margin-bottom: 0.75rem;
+  line-height: 1.7;
+  margin-bottom: 12px;
 }
 
 .timeline-item span {
   display: block;
-  font-size: 0.82rem;
+  font-size: 13px;
   color: #7a7a7a;
-  line-height: 1.4;
+  line-height: 1.5;
   font-weight: 400;
   letter-spacing: 0.2px;
 }
@@ -1041,7 +1059,7 @@ span.single-timeline-horizontal.spacial-horizontal-line {width: 88px;}
 .timeline-fallback {
   display: flex;
   flex-direction: row;
-  gap: 1.5rem;
+  gap: 24px;
   overflow-x: auto;
   padding-bottom: 20px;
 }
@@ -1056,7 +1074,9 @@ span.single-timeline-horizontal.spacial-horizontal-line {width: 88px;}
    eat a third of a phone screen. They move under the card instead, centered,
    and the card gets the full width. */
 @media screen and (max-width: 991px) {
-  .timeline-carousel-mount { padding: 0 0 46px; }
+  /* One card per view here, so cap its measure: left to fill a tablet it
+     stretched past 900px, far wider than comfortable for reading. */
+  .timeline-carousel-mount { padding: 0 0 46px; max-width: 520px; }
 
   .timeline-carousel > button {
     top: auto;
@@ -1085,6 +1105,9 @@ span.single-timeline-horizontal.spacial-horizontal-line {width: 88px;}
 }
 
 @media screen and (max-width: 768px) {
+  .timeline-item { padding: 22px; }
+  .timeline-item h3 { font-size: 16px; }
+
   .timeline-fallback {
     flex-direction: column;
   }

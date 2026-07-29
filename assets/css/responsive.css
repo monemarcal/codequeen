@@ -26,6 +26,10 @@
 }/*max-width:1008px*/
 
 @media screen and (max-width:992px){
+	/* The template gives the menu a fixed 350px scrolling box; with two items
+	   that is mostly empty space the user has to scroll past. */
+	.menu-ui-design{height: auto;overflow-y: visible;}
+
 	nav.navbar.bootsnav .navbar-collapse.collapse.in {padding-bottom: 30px;}
 	nav.navbar.bootsnav .navbar-toggle {display: inline-block; float: right;margin-right: 0;margin-top: 21px;}
 	nav.navbar.bootsnav .navbar-brand {float: left!important;}
@@ -48,6 +52,9 @@
 }/*max-width:768px*/
 
 @media screen and (max-width:767px){
+	/* Justified text on a ~345px column opens rivers between words. */
+	.single-about-txt h3 {text-align: left;}
+
 	.single-about-img {max-width: 450px;}
 	.experience-time span>i,.timeline-content span>i,.main-timeline:before {display: none;}
 	.experience-time, .timeline-content {margin-left: 0;}
