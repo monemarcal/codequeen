@@ -67,6 +67,14 @@
       letter-spacing: 0.5px; margin-top: 28px; line-height: 1;
     }
     .lang-toggle-btn:hover { background: #E00966; color: #fff; }
+    /* Inside the collapsed menu the button needs a finger-sized target.
+       This lives here rather than in responsive.css because this block is
+       parsed after it and would otherwise win. */
+    @media screen and (max-width: 992px) {
+      .lang-toggle-btn {
+        margin-top: 10px; padding: 12px 20px; min-height: 44px;
+      }
+    }
     .timeline-hint {
       display: flex; align-items: center; justify-content: flex-end;
       padding: 0 24px 12px 24px;
@@ -75,7 +83,7 @@
       display: inline-flex; align-items: center; gap: 8px;
       background: #fff; border: 1px solid #e0e0e0; border-radius: 20px;
       padding: 6px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.07);
-      font-size: .82rem; color: #E00966; font-weight: 500;
+      font-size: 13px; color: #E00966; font-weight: 500;
       font-family: 'Inter', sans-serif;
       animation: hintPulse 2.5s ease-in-out infinite;
     }

@@ -20,9 +20,10 @@ const ARROW_LABELS = {
 	en: { prev: "Show previous cards", next: "Show next cards" }
 };
 
-// Three cards side by side on desktop, one below 992px — the same breakpoint
-// Bootstrap uses elsewhere in this template.
-const VISIBLE_LG = 3;
+// Two cards side by side on desktop, one below 992px — the same breakpoint
+// Bootstrap uses elsewhere in this template. Two rather than three so each
+// card is wide enough to read at the same size as the rest of the site.
+const VISIBLE_LG = 2;
 const VISIBLE_SM = 1;
 const BREAKPOINT_PX = 992;
 
