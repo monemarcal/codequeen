@@ -902,36 +902,44 @@ span.single-timeline-horizontal.spacial-horizontal-line {width: 88px;}
 
 
 /*-------------------------------------
-        New Timeline 2025
+        My Path carousel 2025
 --------------------------------------*/
+/* The section no longer scrolls: @tgoliveira/horizontal-carousel owns the
+   horizontal movement, and an overflow here would clip its arrows. */
 .timeline-section {
   padding: 60px 20px;
   background: #f9f9f9;
-  overflow-x: auto;
-  white-space: nowrap;
 }
 
-.timeline-container {
-  display: flex;
-  flex-direction: row;
-  gap: 1.5rem;
-  scroll-snap-type: x mandatory;
-  padding-bottom: 20px;
+/* Side padding is where the arrows sit, just outside the track. */
+.timeline-carousel-mount {
+  max-width: 1170px;
+  margin: 0 auto;
+  padding: 0 56px;
 }
+
+.timeline-carousel {
+  position: relative;
+}
+
+/* Vertical padding gives the card shadows room to render inside the
+   carousel viewport, which clips on both axes. */
+.timeline-slide {
+  display: flex;
+  padding: 14px 0.75rem 34px;
+}
+
+/*=========== Card ===========*/
 
 .timeline-item {
-  flex: 0 0 auto;
+  flex: 1;
   background-color: #fff;
   padding: 24px;
   border-radius: 16px;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
-  min-width: 300px;
-  max-width: 360px;
-  scroll-snap-align: start;
   white-space: normal;
   word-wrap: break-word;
   overflow-wrap: break-word;
-  animation: fadeIn 0.6s ease-in;
   transition: box-shadow 0.3s ease;
   border-color: #E00966;
   border-top-style: solid;
@@ -965,21 +973,125 @@ span.single-timeline-horizontal.spacial-horizontal-line {width: 88px;}
   letter-spacing: 0.2px;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+/*=========== Arrows ===========*/
+
+/* The package ships Tailwind classes for these; this site has no Tailwind, so
+   the appearance is defined here. timeline-carousel.js tags each button with
+   data-arrow, since the package only distinguishes them by glyph. Styling
+   follows .timeline-hint-arrow so the section stays visually of a piece. */
+.timeline-carousel > button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #e0e0e0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+  color: #E00966;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.timeline-carousel > button[data-arrow="prev"] { left: -48px; }
+.timeline-carousel > button[data-arrow="next"] { right: -48px; }
+
+.timeline-carousel > button:hover {
+  background: #E00966;
+  border-color: #E00966;
+  color: #fff;
+}
+
+.timeline-carousel > button:focus-visible {
+  outline: 2px solid #E00966;
+  outline-offset: 2px;
+}
+
+/*=========== Tailwind utilities the package expects ===========*/
+
+/* Layout that matters (overflow, flex, slide width) is set inline by the
+   package. These are the interaction affordances that are class-only. */
+.timeline-carousel .touch-pan-x { touch-action: pan-x; }
+.timeline-carousel .touch-none { touch-action: none; }
+.timeline-carousel .select-none { user-select: none; }
+.timeline-carousel .shrink-0 { flex-shrink: 0; }
+
+.timeline-carousel .cursor-grab,
+.timeline-carousel .cursor-grab * { cursor: grab; }
+
+.timeline-carousel .cursor-grabbing,
+.timeline-carousel .cursor-grabbing * { cursor: grabbing; }
+
+/* Dwell-to-grab: the package sets this attribute after ~350ms on a card. */
+.timeline-carousel [data-carousel-grab-armed],
+.timeline-carousel [data-carousel-grab-armed] * { cursor: grab; }
+
+.timeline-carousel [data-carousel-interactive] { cursor: pointer; }
+
+/*=========== Fallback (React/CDN unavailable) ===========*/
+
+.timeline-fallback {
+  display: flex;
+  flex-direction: row;
+  gap: 1.5rem;
+  overflow-x: auto;
+  padding-bottom: 20px;
+}
+
+.timeline-fallback .timeline-item {
+  flex: 0 0 auto;
+  min-width: 300px;
+  max-width: 360px;
+}
+
+/* One card per view below this width, so side gutters for the arrows would
+   eat a third of a phone screen. They move under the card instead, centered,
+   and the card gets the full width. */
+@media screen and (max-width: 991px) {
+  .timeline-carousel-mount { padding: 0 0 46px; }
+
+  .timeline-carousel > button {
+    top: auto;
+    bottom: -38px;
+    transform: none;
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
+  }
+
+  .timeline-carousel > button[data-arrow="prev"] {
+    left: calc(50% - 42px);
+    right: auto;
+  }
+
+  .timeline-carousel > button[data-arrow="next"] {
+    left: calc(50% + 8px);
+    right: auto;
+  }
+
+  /* At either end only one arrow exists - center it on its own. */
+  .timeline-carousel > button:only-of-type {
+    left: calc(50% - 17px);
+    right: auto;
+  }
 }
 
 @media screen and (max-width: 768px) {
-  .timeline-container {
+  .timeline-fallback {
     flex-direction: column;
-    white-space: normal;
-    gap: 1.5rem;
   }
-  .timeline-item {
-    width: 100%;
+  .timeline-fallback .timeline-item {
+    min-width: 0;
     max-width: 100%;
   }
 }
-/* end  New Timeline 2025*/
+/* end My Path carousel 2025*/
 /*========================Thank you=================

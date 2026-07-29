@@ -145,96 +145,106 @@
 			});
 		}
 
-	// 5. Timeline (horizontal scroll + item views + engagement)
+	// 5. Timeline carousel (item views, engagement, navigation)
 
-		// .timeline-section is the overflow-x container; .timeline-container is
-		// the flex row inside it.
-		var timelineScroller = document.querySelector(".timeline-section");
-		var timelineMilestones = [25, 50, 75, 100];
-		var timelineSent = {};
+		// The cards are rendered by @tgoliveira/horizontal-carousel, so they
+		// appear after this script runs and are rebuilt on a language switch.
+		// Nothing here may hold a reference to an individual card: views are
+		// re-scanned as slides appear, and interaction is delegated.
+		var TOTAL_ITEMS = 11;
 		var maxTimelineDepth = 0;
+		var maxItemSeen = 0;
 
-		function readTimelineScroll() {
-			if (!timelineScroller) { return; }
-			var scrollable = timelineScroller.scrollWidth - timelineScroller.clientWidth;
-			// Zero on mobile, where the timeline stacks vertically instead.
-			if (scrollable <= 0) { return; }
-			var percent = Math.min(100, Math.round((timelineScroller.scrollLeft / scrollable) * 100));
-			if (percent > maxTimelineDepth) { maxTimelineDepth = percent; }
-			timelineMilestones.forEach(function (milestone) {
-				if (percent >= milestone && !timelineSent[milestone]) {
-					timelineSent[milestone] = true;
-					track("timeline_scroll", { percent_scrolled: milestone });
-				}
-			});
+		// The package writes the item key onto each slide, which is the year
+		// range and therefore identical in PT and EN.
+		function slideOf(node) {
+			return node && node.closest ? node.closest("[data-carousel-slide]") : null;
 		}
 
-		if (timelineScroller) {
-			timelineScroller.addEventListener("scroll", throttle(readTimelineScroll, 250), true);
+		function slideId(slide) {
+			return clean(slide.getAttribute("data-carousel-slide"), 40);
 		}
 
-		// Year range is the one label that survives a language switch, so it
-		// doubles as the item's stable id across PT and EN sessions.
-		function timelineItemId(item, index) {
-			var heading = item.querySelector("h3");
-			var base = "";
-			if (heading) {
-				var pt = heading.querySelector(".lang-pt");
-				base = (pt || heading).textContent || "";
-			}
-			var match = base.match(/\d{4}(?:\s*[–—-]\s*(?:\d{4}|Presente))?/);
-			return match ? clean(match[0], 40).replace(/\s+/g, "") : "item-" + (index + 1);
+		function slidePosition(slide) {
+			var siblings = slide.parentNode
+				? slide.parentNode.querySelectorAll("[data-carousel-slide]")
+				: [];
+			return Array.prototype.indexOf.call(siblings, slide) + 1;
 		}
 
-		var timelineItems = document.querySelectorAll(".timeline-item");
+		function slideTitle(slide) {
+			return visibleText(slide.querySelector("h3"));
+		}
 
-		timelineItems.forEach(function (item, index) {
-			var id = timelineItemId(item, index);
-			var position = index + 1;
-			var heading = item.querySelector("h3");
-
-			onFirstView(item, "timeline-item:" + index, function () {
-				track("timeline_item_view", {
-					item_id: id,
-					item_position: position,
-					item_title: visibleText(heading),
-					page_language: currentLang()
-				});
-			});
-
-			// A deliberate pause on one card is the strongest signal of
-			// interest this page can offer.
-			var dwellTimer = null;
-			var dwellSent = false;
-
-			item.addEventListener("mouseenter", function () {
-				if (dwellSent) { return; }
-				dwellTimer = window.setTimeout(function () {
-					dwellSent = true;
-					track("timeline_item_engage", {
+		// Slides scrolled out of view are clipped by the carousel viewport, so a
+		// viewport-rooted observer reports exactly the cards actually on screen.
+		function scanSlides() {
+			document.querySelectorAll("[data-carousel-slide]").forEach(function (slide) {
+				var id = slideId(slide);
+				onFirstView(slide, "timeline-item:" + id, function () {
+					var position = slidePosition(slide);
+					if (position > maxItemSeen) {
+						maxItemSeen = position;
+						// Reach through the timeline, now that there is no
+						// scrollLeft to measure.
+						maxTimelineDepth = Math.round((maxItemSeen / TOTAL_ITEMS) * 100);
+					}
+					track("timeline_item_view", {
 						item_id: id,
 						item_position: position,
-						item_title: visibleText(heading),
-						engagement_type: "dwell"
+						item_title: slideTitle(slide),
+						page_language: currentLang()
 					});
-				}, 2000);
-			});
-
-			item.addEventListener("mouseleave", function () {
-				if (dwellTimer) {
-					window.clearTimeout(dwellTimer);
-					dwellTimer = null;
-				}
-			});
-
-			item.addEventListener("click", function () {
-				track("timeline_item_engage", {
-					item_id: id,
-					item_position: position,
-					item_title: visibleText(heading),
-					engagement_type: "click"
 				});
 			});
+		}
+
+		var carouselMount = document.getElementById("timeline-carousel");
+		if (carouselMount) {
+			new MutationObserver(scanSlides).observe(carouselMount, {
+				childList: true,
+				subtree: true
+			});
+			scanSlides();
+		}
+
+		// A deliberate pause on one card is the strongest signal of interest this
+		// page can offer. mouseover is used because it bubbles, unlike mouseenter,
+		// which is what makes delegation possible here.
+		var dwellTimer = null;
+		var dwellSlideId = null;
+		var dwellSent = {};
+
+		function cancelDwell() {
+			if (dwellTimer) {
+				window.clearTimeout(dwellTimer);
+				dwellTimer = null;
+			}
+			dwellSlideId = null;
+		}
+
+		document.addEventListener("mouseover", function (event) {
+			var slide = slideOf(event.target);
+			if (!slide) {
+				cancelDwell();
+				return;
+			}
+
+			var id = slideId(slide);
+			if (id === dwellSlideId || dwellSent[id]) { return; }
+
+			cancelDwell();
+			dwellSlideId = id;
+			dwellTimer = window.setTimeout(function () {
+				dwellTimer = null;
+				dwellSent[id] = true;
+				track("timeline_item_engage", {
+					item_id: id,
+					item_position: slidePosition(slide),
+					item_title: slideTitle(slide),
+					engagement_type: "dwell"
+				});
+			}, 2000);
 		});
 
 	// 6. Link clicks (nav, download, outbound, contact)
@@ -253,6 +263,27 @@
 
 			if (event.target.closest(".return-to-top")) {
 				track("scroll_to_top", { percent_scrolled: maxDepth });
+				return;
+			}
+
+			// Carousel arrows, tagged by direction in timeline-carousel.js.
+			var arrow = event.target.closest("[data-arrow]");
+			if (arrow) {
+				track("timeline_navigate", {
+					direction: arrow.getAttribute("data-arrow"),
+					page_language: currentLang()
+				});
+				return;
+			}
+
+			var slide = slideOf(event.target);
+			if (slide) {
+				track("timeline_item_engage", {
+					item_id: slideId(slide),
+					item_position: slidePosition(slide),
+					item_title: slideTitle(slide),
+					engagement_type: "click"
+				});
 				return;
 			}
 
@@ -397,7 +428,10 @@
 		}
 
 		window.addEventListener("scroll", throttle(readScrollDepth, 250), { passive: true });
-		window.addEventListener("resize", throttle(readTimelineScroll, 500));
+
+		// The carousel re-renders on resize when visibleCount changes, which
+		// brings new slides on screen.
+		window.addEventListener("resize", throttle(scanSlides, 500));
 
 		// Short pages and deep links can already be at a milestone on load.
 		readScrollDepth();
