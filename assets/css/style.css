@@ -207,7 +207,7 @@ nav.navbar.bootsnav .navbar-toggle i{color: #d92cf9;}
 }
 
 /*.header-text-area*/
-.header-text h2 {
+.header-text h1, .header-text h2 {
     color: #fff;
     font-size: clamp(20px, 5vw, 33px);
     font-weight: 700;
@@ -230,7 +230,7 @@ nav.navbar.bootsnav .navbar-toggle i{color: #d92cf9;}
        the copy collapsed into a ~150px column on phones. */
     width: 100%;
 }
-.header-text h2 span {color: #E00966;}
+.header-text h1 span, .header-text h2 span {color: #E00966;}
 .header-text p {
     color: #fff;
     font-size: 13px;

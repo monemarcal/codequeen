@@ -31,6 +31,7 @@
 
 		function track(name, params) {
 			params = params || {};
+			if (!params.page_language) { params.page_language = currentLang(); }
 			// gtag is missing when an ad blocker strips googletagmanager.com.
 			if (typeof window.gtag !== "function") {
 				if (DEBUG) { console.log("[GA4 blocked]", name, params); }
@@ -61,21 +62,26 @@
 		}
 
 		var observed = {};
+		var pendingViews = new WeakSet();
 
 		// Fires a callback the first time an element enters the viewport.
 		// Handles clipping by scroll containers, so it also covers the
 		// horizontally scrolling timeline.
 		function onFirstView(el, key, callback) {
-			if (!el || !("IntersectionObserver" in window) || observed[key]) { return; }
+			if (!el || !("IntersectionObserver" in window) || observed[key] || pendingViews.has(el)) { return; }
+			pendingViews.add(el);
+			// Tall sections need a viewport-relative threshold on small screens.
+			var height = Math.max(1, el.getBoundingClientRect().height);
+			var threshold = 0.4 * Math.min(1, window.innerHeight / height);
 			var observer = new IntersectionObserver(function (entries) {
 				entries.forEach(function (entry) {
-					if (entry.isIntersecting && !observed[key]) {
+					if (entry.isIntersecting && entry.intersectionRatio >= threshold && !observed[key]) {
 						observed[key] = true;
 						observer.disconnect();
 						callback();
 					}
 				});
-			}, { threshold: 0.4 });
+			}, { threshold: threshold });
 			observer.observe(el);
 		}
 
@@ -321,7 +327,7 @@
 			// Resumes and other assets under assets/download/.
 			if (DOWNLOAD_EXT.test(href.split("?")[0])) {
 				var file = href.split("?")[0].split("/").pop();
-				track("file_download", {
+				track("asset_download_click", {
 					file_name: clean(file, 100),
 					file_extension: (file.split(".").pop() || "").toLowerCase(),
 					link_text: label,
@@ -332,8 +338,8 @@
 
 			// Outbound: LinkedIn and friends, whenever they get added.
 			if (/^https?:\/\//i.test(href) && link.hostname && link.hostname !== window.location.hostname) {
-				track("click", {
-					link_url: clean(href, 100),
+				track("outbound_link_click", {
+					link_url: clean(link.origin + link.pathname, 100),
 					link_domain: clean(link.hostname, 100),
 					link_text: label,
 					outbound: true
@@ -388,20 +394,14 @@
 
 		window.addEventListener("error", function (event) {
 			track("exception", {
-				description: clean(
-					(event.message || "error") + " @ " +
-					(event.filename || "?") + ":" + (event.lineno || 0)
-				),
+				description: "javascript_error",
 				fatal: false
 			});
 		});
 
 		window.addEventListener("unhandledrejection", function (event) {
-			var reason = event.reason;
 			track("exception", {
-				description: clean("unhandled rejection: " + (
-					reason && reason.message ? reason.message : reason
-				)),
+				description: "unhandled_rejection",
 				fatal: false
 			});
 		});
