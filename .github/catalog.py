@@ -17,6 +17,10 @@ def api(repo, path='', method='GET', many=False, admin=False, **fields):
     cmd = ['gh', 'api', 'repos/' + repo + path, '-X', method]
     if many:
         cmd += ['--paginate', '--slurp']
+    # GitHub normalizes milestone dates to midnight. Submit noon to avoid
+    # rounding the date back a day under a negative UTC offset.
+    if path.startswith('/milestones') and fields.get('due_on'):
+        fields['due_on'] = fields['due_on'][:10] + 'T12:00:00Z'
     if fields:
         cmd += ['--input', '-']
     env = os.environ.copy()
