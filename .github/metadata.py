@@ -247,6 +247,13 @@ for c in api(peer,'comments?per_page=100'):
         fields.update(path=c['path'],position=c['position'])
     api(here,'commits/'+sha+'/comments','POST',**fields)
 for key,copy in commit_copies.items():
-    match = re.fullmatch(link+r'/commit/[0-9a-f]{40}#commitcomment-(\d+) -->',key)
-    if match and key not in seen and status('comments/'+match[1]) in (404,410):
+    match = re.fullmatch(link+r'/commit/([0-9a-f]{40})#commitcomment-(\d+) -->',key)
+    if not match or key in seen or copy['commit_id'] != match[1]:
+        continue
+    # The peer token cannot always GET a single deleted comment. Require
+    # successful full listings at both repository and commit level instead.
+    if status('commits/'+match[1]) != 200:
+        continue
+    remaining = api(peer,'commits/'+match[1]+'/comments?per_page=100')
+    if not any(str(row['id']) == match[2] for row in remaining):
         api(here,'comments/'+str(copy['id']),'DELETE')
