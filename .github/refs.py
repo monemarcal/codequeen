@@ -36,5 +36,10 @@ for kind, left, right in [('heads', 'refs/remotes/origin/', 'refs/remotes/peer/'
             failed = True
             continue
         if sp.run(['git', 'push', remote, f'{sha}:{dest}']).returncode:
-            failed = True
+            # Both peers may have pushed the same ref concurrently.
+            actual = git('ls-remote', '--refs', remote, dest)
+            if actual != f'{sha}\t{dest}':
+                failed = True
+            else:
+                print('Already synchronized:', dest)
 sys.exit(int(failed))

@@ -11,11 +11,11 @@ on:
 
 permissions:
   contents: read
-concurrency:
-  group: codequeen-notify
-  cancel-in-progress: false
 jobs:
   notify:
+    concurrency:
+      group: codequeen-notify
+      cancel-in-progress: false
     if: >-
       (github.repository == 'tgoliveira11/codequeen' || github.repository == 'monemarcal/codequeen') &&
       github.event.sender.type == 'User' &&
