@@ -15,6 +15,14 @@ def remote_refs(remote):
         raise RuntimeError('Missing main on ' + remote)
     return result
 
+def ensure_object(remote, ref, sha):
+    # A branch may have been pushed after checkout or the initial peer fetch.
+    if sp.run(['git', 'cat-file', '-e', sha], stderr=sp.DEVNULL).returncode == 0:
+        return True
+    if sp.run(['git', 'fetch', '--no-tags', remote, ref]).returncode:
+        return False
+    return git('rev-parse','FETCH_HEAD') == sha
+
 def before(a, b):
     return sp.run(['git', 'merge-base', '--is-ancestor', a, b]).returncode == 0
 
@@ -42,6 +50,8 @@ def reconcile():
         a, b = left.get(ref), right.get(ref)
         if a == b:
             continue
+        if (a and not ensure_object('origin',ref,a)) or (b and not ensure_object('peer',ref,b)):
+            return False  # A concurrent change requires a fresh snapshot.
         if not a or not b:
             if ref in state:
                 # Only a delete event on the side that removed it may delete the peer.
@@ -85,4 +95,4 @@ for attempt in range(3):
     if reconcile():
         break
 else:
-    sys.exit('Concurrent checkpoint change, retry workflow')
+    sys.exit('Concurrent changes persisted, retry workflow')
