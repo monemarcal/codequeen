@@ -18,13 +18,23 @@ sincronização não são recriados. Registros históricos permanecem como estav
 ## Conflitos e exclusões
 
 A sincronização avança branches sem sobrescrever commits divergentes. Se o job indicar
-`Conflict`, busque as duas versões, integre os históricos em uma branch de trabalho,
+`Divergent or protected references`, busque as duas versões, integre os históricos em uma branch de trabalho,
 revise o resultado e publique o merge. Para tags divergentes, confira os commits
 e combine com os demais colaboradores qual referência preservar.
 
-A ausência de uma referência em um dos lados é tratada como criação no outro.
-Para remover uma branch ou tag definitivamente, pause a sincronização nos dois lados,
-aguarde os jobs ativos terminarem, remova a referência em ambos e reative o workflow.
+Para remover uma branch ou tag já sincronizada, exclua em um lado e aguarde
+o evento `delete` terminar antes de reutilizar o nome. O hash do outro lado precisa
+coincidir com o último confirmado em ambos. A main fica protegida. O registro
+`refs/notes/codequeen-sync-v1` em tgoliveira11/codequeen é reservado ao workflow.
+Se o evento falhar, confira a divergência e reexecute o job original de exclusão.
+A varredura não deduz uma exclusão apenas porque uma referência conhecida sumiu.
+Evite excluir mais de três tags em um único push.
+
+Apague comentários e issues onde foram escritos. O robô apaga o comentário
+vinculado após verificar a ausência do original na lista e na consulta direta.
+Para issues excluídas, fecha a cópia e substitui título e corpo. O histórico
+de edições e as respostas humanas podem continuar visíveis. Excluir somente
+uma cópia do robô pode fazer com que seja recriada.
 
 ## Avisos entre repositórios
 
@@ -34,4 +44,4 @@ a main dele. Reserve o prefixo de tags `codequeen-notify/` para esse uso.
 A criação dispara CodeQueen sync. Eventos próximos podem compartilhar uma
 reconciliação. A latência depende da fila do GitHub Actions.
 Comentários de linha em forks externos dependem da varredura periódica.
-Exclusões não são propagadas. O timer continua como recuperação.
+A varredura periódica continua como recuperação para metadados.
