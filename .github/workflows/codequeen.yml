@@ -45,8 +45,20 @@ jobs:
           export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/github-hosts"
           git remote set-url --push peer "git@github.com:$PEER.git"
           python3 .github/refs.py
+      - name: Sync labels, milestones and public releases
+        if: success() && github.event_name != 'delete'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/catalog.py
       - name: Reconcile GitHub metadata
         if: always() && !cancelled() && github.event_name != 'delete'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/metadata.py
+      - name: Sync repository preferences
+        if: always() && !cancelled() && github.event_name != 'delete'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONFIG_TOKEN: ${{ secrets.CODEQUEEN_CONFIG_TOKEN }}
+          SYNC_MODE: settings
+        run: python3 .github/catalog.py

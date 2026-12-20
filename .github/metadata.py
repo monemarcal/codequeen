@@ -36,17 +36,7 @@ def update(path, existing, fields):
     if delta:
         api(here, path, 'PATCH', **delta)
 
-labels = {l['name']: l for l in api(here, 'labels')}
-for label in api(peer, 'labels'):
-    if label['name'] not in labels:
-        api(here, 'labels', 'POST', name=label['name'], color=label['color'],
-            description=label['description'] or '')
-
 milestones = {m['title']: m['number'] for m in api(here, 'milestones?state=all')}
-for m in api(peer, 'milestones?state=all'):
-    if m['title'] not in milestones:
-        fields = {k:m[k] for k in ('title', 'state', 'description', 'due_on') if m[k] is not None}
-        milestones[m['title']] = api(here, 'milestones', 'POST', **fields)['number']
 
 issues = 'issues?state=all&per_page=100'
 local = api(here, issues)
