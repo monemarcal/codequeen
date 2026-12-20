@@ -36,6 +36,7 @@ def update(path, existing, fields):
     if delta:
         api(here, path, 'PATCH', **delta)
 
+available_labels = {l['name'] for l in api(here, 'labels?per_page=100')}
 milestones = {m['title']: m['number'] for m in api(here, 'milestones?state=all')}
 
 issues = 'issues?state=all&per_page=100'
@@ -73,7 +74,7 @@ for src in reversed(api(peer, issues)):
         continue
     pr = src.get('pull_request')
     target = copies.get(marker(src))
-    names = sorted(l['name'] for l in src['labels'])
+    names = sorted(l['name'] for l in src['labels'] if l['name'] in available_labels)
     fields = dict(title=src['title'], body=content(src))
     if pr and number in opened and not target:
         target = native(opened[number], fields)

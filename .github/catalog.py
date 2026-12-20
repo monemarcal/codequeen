@@ -6,7 +6,7 @@ import subprocess as sp
 import tempfile
 import urllib.parse
 import urllib.request
-from pathlib import Path
+import re
 
 here = os.environ['GITHUB_REPOSITORY']
 primary = 'tgoliveira11/codequeen'
@@ -27,7 +27,10 @@ def api(repo, path='', method='GET', many=False, admin=False, **fields):
     token = env.pop('CONFIG_TOKEN', '')
     if admin:
         env['GH_TOKEN'] = token
-    data = json.loads(sp.check_output(cmd, input=json.dumps(fields), text=True, env=env))
+    raw = sp.check_output(cmd, input=json.dumps(fields), text=True, env=env)
+    if method == 'DELETE':
+        return
+    data = json.loads(raw)
     return [x for page in data for x in page] if many else data
 
 def git(*args, data=None):
@@ -81,18 +84,113 @@ def upload(asset, dest_id):
             raise ValueError('Destination asset digest mismatch')
         print('Asset verified', checksum)
 
-def assets(src, dst):
-    def listing(repo, release):
-        path = f"/releases/{release['id']}/assets?per_page=100"
-        return {a['name']:a for a in api(repo, path, many=True)}
-    existing = listing(here,dst)
-    for name, a in listing(peer,src).items():
-        if a['state'] != 'uploaded':
+        return result
+
+def listing(repo, release):
+    path = f"/releases/{release['id']}/assets?per_page=100"
+    return {a['name']:a for a in api(repo, path, many=True)}
+
+def signature(a):
+    return [a['id'], a['size'], digest(a), a.get('label') or '']
+
+def verified(a):
+    return a['state']=='uploaded' and re.fullmatch(r'sha256:[0-9a-f]{64}', digest(a))
+
+def absent(repo, path):
+    # API and rate-limit failures are never evidence of deletion.
+    proc = sp.run(['gh','api','--silent','-i','repos/'+repo+path],
+                  capture_output=True, text=True)
+    return bool(re.match(r'HTTP/[^ ]+ (404|410)\b', proc.stdout))
+
+def reverse_record(record, local_id):
+    return dict(id=int(local_id), values=record['values'],
+                source_number=record.get('local_number'),local_number=record.get('source_number'),
+                assets={n:[b,a] for n,(a,b) in record.get('assets',{}).items()})
+
+def assets(src, dst, previous):
+    local, incoming = listing(here,dst), listing(peer,src)
+    result = {}
+    for name in set(local) | set(incoming):
+        a,b = incoming.get(name),local.get(name)
+        old = previous.get(name)
+        if old:
+            result[name] = old
+            if not a:
+                if (verified(b) and signature(b)==old[1]
+                        and absent(peer, '/releases/assets/'+str(old[0][0]))
+                        and name not in listing(peer,src)
+                        and signature(api(here, '/releases/assets/'+str(b['id'])))==old[1]):
+                    api(here, '/releases/assets/'+str(b['id']), 'DELETE')
+                    print('Deleted mirrored asset', b['id'])
+                    del result[name]
+                else:
+                    conflicts.append('Asset changed before deletion ' + str(b['id']))
+                continue
+            if not b:
+                # The source for this deletion is here. Never upload it back.
+                continue
+        if not a or a['state']!='uploaded':
             continue
-        if name not in existing:
-            upload(a, dst['id'])
-        elif digest(a) != digest(existing[name]) or a['size'] != existing[name]['size']:
-            conflicts.append('Different assets with the same name in release ' + str(src['id']))
+        if not b:
+            b = upload(a,dst['id'])
+        if verified(a) and verified(b) and digest(a)==digest(b) and a['size']==b['size']:
+            result[name] = [signature(a),signature(b)]
+        else:
+            conflicts.append('Asset mismatch in release ' + str(src['id']))
+    return result
+
+def remove_missing(kind, key, fields, saved, other, local, incoming):
+    # A peer can know about a pair before this repository's first follow-up run.
+    known = {str(v['id']):reverse_record(v,i) for i,v in other.items()}
+    known.update(saved)
+    remote_ids = {str(x['id']) for x in incoming}
+    for sid, record in known.items():
+        if sid in remote_ids:
+            continue
+        dst = local.get(record['id'])
+        if not dst:
+            saved.pop(sid,None)
+            continue
+        old = record['values']
+        if key not in old:
+            continue
+        # A hidden draft is absent from a public list. Require the source's
+        # delete event or a checkpoint written by its own authenticated runner.
+        notice = f"refs/tags/codequeen-notify/{kind[:-1]}-deleted-{sid}/"
+        confirmed = os.getenv('GITHUB_REF','').startswith(notice)
+        reverse = other.get(str(dst['id']),{})
+        if kind=='releases' and not confirmed and not (reverse.get('missing') and str(reverse['id'])==sid):
+            continue
+        if any(x[key]==old[key] for x in incoming):
+            conflicts.append('Replacement at source ' + kind + sid)
+            continue
+        if dst.get('draft') or dst.get('immutable') or old != {k:dst.get(k) for k in fields}:
+            conflicts.append('Modified destination ' + kind + sid)
+            continue
+        if kind=='labels':
+            ident = original = urllib.parse.quote(old[key],safe='')
+        elif kind=='milestones':
+            ident,original = dst['number'],record.get('source_number')
+            if not original:
+                continue
+        else:
+            ident,original = dst['id'],int(sid)
+            current = listing(here,dst)
+            tracked = record.get('assets',{})
+            if any(not verified(a) or n not in tracked or signature(a)!=tracked[n][1]
+                   for n,a in current.items()):
+                conflicts.append('Release contains unverified assets ' + sid)
+                continue
+        path = f'/{kind}/{ident}'
+        fresh = api(here,path)
+        if (fresh['id']!=dst['id'] or fresh.get('draft') or fresh.get('immutable')
+                or old != {k:fresh.get(k) for k in fields}
+                or not absent(peer, f'/{kind}/{original}')):
+            conflicts.append('Could not confirm deletion ' + kind + sid)
+            continue
+        api(here,path,'DELETE')
+        print('Deleted mirrored',kind,dst['id'])
+        saved.pop(sid,None)
 
 def sync(kind, key, fields, saved, other):
     path = '/' + kind
@@ -101,6 +199,8 @@ def sync(kind, key, fields, saved, other):
     incoming = api(peer,path+query,many=True)
     by_name = {r[key]:r for r in local}
     by_id = {r['id']:r for r in local}
+    # Compare the recorded pair before considering a same-name replacement.
+    remove_missing(kind,key,fields,saved,other,by_id,incoming)
     def select(r):
         return {k:r.get(k) for k in fields}
     for src in incoming:
@@ -109,11 +209,19 @@ def sync(kind, key, fields, saved, other):
         sid = str(src['id'])
         prev = saved.get(sid, {})
         reverse = next(((i,x) for i,x in other.items() if x['id']==src['id']), None)
-        if not prev and reverse:
-            prev = dict(id=int(reverse[0]), values=reverse[1]['values'])
+        if reverse:
+            inverse = reverse_record(reverse[1],reverse[0])
+            if not prev:
+                prev = inverse
+            elif prev['id']==inverse['id']:
+                prev = dict(prev,assets={**inverse['assets'],**prev.get('assets',{})})
+                if not prev.get('source_number'):
+                    prev['source_number'] = inverse.get('source_number')
         dst = by_id.get(prev['id']) if prev else by_name.get(src[key])
         if prev and not dst:
-            # Deletion is not authorization to recreate or destroy the counterpart.
+            # Confirm local absence with the owning repository's token.
+            if not any(x[key]==src[key] for x in local):
+                saved[sid] = dict(prev,missing=True)
             continue
         if dst and dst.get('draft'):
             continue
@@ -126,6 +234,10 @@ def sync(kind, key, fields, saved, other):
                 conflicts.append('Missing or divergent release tag ' + sid)
                 continue
         values = select(src)
+        if not prev and any(v['id'] in by_id and by_id[v['id']][key]==src[key]
+                           for i,v in saved.items() if i!=sid):
+            conflicts.append('Name reused ' + kind + sid)
+            continue
         if not dst:
             payload = {k:v for k,v in values.items() if v is not None}
             if kind=='releases':
@@ -140,8 +252,10 @@ def sync(kind, key, fields, saved, other):
         baseline = prev.get('values',{}).copy()
         baseline.update({k:v for k,v in values.items() if dst.get(k)==v})
         saved[sid] = dict(id=dst['id'],values=baseline)
+        if kind=='milestones':
+            saved[sid].update(source_number=src['number'],local_number=dst['number'])
         if kind=='releases':
-            assets(src,dst)
+            saved[sid]['assets'] = assets(src,dst,prev.get('assets',{}))
 
 def settings(state, other):
     props = ['description','homepage','topics','allow_merge_commit','allow_squash_merge',
