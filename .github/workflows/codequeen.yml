@@ -1,0 +1,48 @@
+name: CodeQueen sync
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+concurrency:
+  group: codequeen-sync
+  cancel-in-progress: false
+jobs:
+  reconcile:
+    if: github.repository == 'monemarcal/codequeen' || github.repository == 'tgoliveira11/codequeen'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare branches and tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_KEY: ${{ secrets.CODEQUEEN_PUSH_KEY }}
+          PEER: ${{ github.repository_owner == 'monemarcal' && 'tgoliveira11/codequeen' || 'monemarcal/codequeen' }}
+        run: |
+          gh auth setup-git
+          git remote add peer "https://github.com/$PEER.git"
+          git fetch --no-tags peer '+refs/heads/*:refs/remotes/peer/*' '+refs/tags/*:refs/peer-tags/*'
+          umask 077
+          key="$RUNNER_TEMP/peer-key"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          unset DEPLOY_KEY
+          gh api meta --jq '.ssh_keys[] | "github.com " + .' > "$RUNNER_TEMP/github-hosts"
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/github-hosts"
+          git remote set-url --push peer "git@github.com:$PEER.git"
+          PUSH_PEER=1 python3 .github/refs.py
+      - name: Reconcile GitHub metadata
+        if: always() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/metadata.py
