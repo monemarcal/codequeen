@@ -1,6 +1,7 @@
 """Import peer records. Only update copies created by GitHub Actions."""
 import json
 import os
+import re
 import subprocess
 from urllib.parse import quote
 
@@ -55,6 +56,7 @@ comments = index(api(here, 'issues/comments?per_page=100'))
 opened = {p['number']: p for p in api(peer, 'pulls?per_page=100')}
 local_prs = {p['number']: p for p in api(here, 'pulls?per_page=100')}
 mapping = {}
+seen = set()
 
 def aligned(branch):
     path = 'git/ref/heads/' + quote(branch['ref'], safe='/')
@@ -71,6 +73,7 @@ def native(source, fields):
                draft=source['draft'], **fields)
 
 for src in reversed(api(peer, issues)):
+    seen.add(marker(src))
     number = src['number']
     if bot(src):
         if src['user']['login'] == 'github-actions[bot]':
@@ -118,6 +121,7 @@ for src in reversed(api(peer, issues)):
 
 for path in ('issues/comments', 'pulls/comments'):
     for c in api(peer, path + '?per_page=100'):
+        seen.add(marker(c))
         if bot(c):
             continue
         number = int((c.get('issue_url') or c['pull_request_url']).split('/')[-1])
@@ -128,3 +132,39 @@ for path in ('issues/comments', 'pulls/comments'):
             update('issues/comments/' + str(copy['id']), copy, dict(body=content(c)))
         else:
             api(here, f'issues/{mapping[number]}/comments', 'POST', body=content(c))
+
+# Only remove linked, bot-authored copies after a complete listing and a
+# second lookup. Never delete a human record because its mirror disappeared.
+def status(path):
+    result = subprocess.run(['gh', 'api', '-i', '--silent', f'repos/{peer}/{path}'],
+                            text=True, capture_output=True)
+    first = result.stdout.splitlines()
+    if not first or not first[0].startswith('HTTP/'):
+        raise RuntimeError('Cannot verify ' + path)
+    code = int(first[0].split()[1])
+    if code not in (200, 404, 410):
+        raise RuntimeError(f'Lookup {path} returned {code}')
+    return code
+
+link = re.escape('<!-- codequeen:https://github.com/' + peer)
+for key, copy in copies.items():
+    match = re.fullmatch(link + r'/issues/(\d+) -->', key)
+    if not match or 'pull_request' in copy or key in seen:
+        continue
+    n = match[1]
+    code = status('issues/' + n)
+    signal = os.environ.get('GITHUB_REF', '').startswith(
+        'refs/tags/codequeen-notify/issue-deleted-' + n + '/')
+    if code == 410 or (code == 404 and signal):
+        update('issues/' + str(copy['number']), copy, dict(
+            title='[Excluída] Issue de origem removida',
+            body=key + '\nIssue de origem excluída.', state='closed'))
+
+for key, copy in comments.items():
+    match = re.fullmatch(link + r'/(?:issues|pull)/(\d+)#(issuecomment-|discussion_r)(\d+) -->', key)
+    if not match or key in seen:
+        continue
+    path = 'issues/comments/' if match[2] == 'issuecomment-' else 'pulls/comments/'
+    if status(path + match[3]) in (404, 410):
+        subprocess.run(['gh', 'api', '-X', 'DELETE',
+                        f"repos/{here}/issues/comments/{copy['id']}"], check=True)

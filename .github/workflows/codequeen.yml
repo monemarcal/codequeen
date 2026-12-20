@@ -1,6 +1,7 @@
 name: CodeQueen sync
 on:
   push:
+  delete:
   workflow_dispatch:
   schedule:
     - cron: '7,22,37,52 * * * *'
@@ -10,13 +11,14 @@ permissions:
   issues: write
   pull-requests: write
 concurrency:
-  group: ${{ github.event.deleted && github.run_id || 'codequeen-sync' }}
+  group: ${{ (github.event.deleted || github.event_name == 'delete' || startsWith(github.ref, 'refs/tags/codequeen-notify/issue-deleted-')) && github.run_id || 'codequeen-sync' }}
   cancel-in-progress: false
 jobs:
   reconcile:
     if: >-
       (github.repository == 'monemarcal/codequeen' || github.repository == 'tgoliveira11/codequeen') &&
-      !github.event.deleted
+      !github.event.deleted &&
+      (github.event_name != 'delete' || github.event.ref_type != 'tag' || !startsWith(github.event.ref, 'codequeen-notify/'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -42,9 +44,9 @@ jobs:
           gh api meta --jq '.ssh_keys[] | "github.com " + .' > "$RUNNER_TEMP/github-hosts"
           export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/github-hosts"
           git remote set-url --push peer "git@github.com:$PEER.git"
-          PUSH_PEER=1 python3 .github/refs.py
+          python3 .github/refs.py
       - name: Reconcile GitHub metadata
-        if: always() && !cancelled()
+        if: always() && !cancelled() && github.event_name != 'delete'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/metadata.py

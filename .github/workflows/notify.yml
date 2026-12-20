@@ -1,20 +1,20 @@
 name: Notify CodeQueen peer
 on:
   issues:
-    types: [opened, edited, closed, reopened, labeled, unlabeled, milestoned, demilestoned]
+    types: [opened, edited, deleted, closed, reopened, labeled, unlabeled, milestoned, demilestoned]
   issue_comment:
-    types: [created, edited]
+    types: [created, edited, deleted]
   pull_request:
     types: [opened, edited, closed, reopened, synchronize, labeled, unlabeled, ready_for_review, converted_to_draft]
   pull_request_review_comment:
-    types: [created, edited]
+    types: [created, edited, deleted]
 
 permissions:
   contents: read
 jobs:
   notify:
     concurrency:
-      group: codequeen-notify
+      group: ${{ github.event.action == 'deleted' && github.run_id || 'codequeen-notify' }}
       cancel-in-progress: false
     if: >-
       (github.repository == 'tgoliveira11/codequeen' || github.repository == 'monemarcal/codequeen') &&
@@ -43,7 +43,12 @@ jobs:
           git remote add peer "git@github.com:$PEER.git"
           git fetch --no-tags --depth=1 peer refs/heads/main
           sha=$(git rev-parse FETCH_HEAD)
-          ref="refs/tags/codequeen-notify/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          prefix=codequeen-notify
+          if [[ "$GITHUB_EVENT_NAME" == issues ]] && jq -e '.action == "deleted"' "$GITHUB_EVENT_PATH" >/dev/null; then
+            n=$(jq -er '.issue.number | numbers' "$GITHUB_EVENT_PATH")
+            prefix="$prefix/issue-deleted-$n"
+          fi
+          ref="refs/tags/$prefix/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           git push peer "$sha:$ref"
           for delay in 1 3 5; do
             git push --force-with-lease="$ref:$sha" peer ":$ref" && exit 0
