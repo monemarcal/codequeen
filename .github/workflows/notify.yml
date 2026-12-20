@@ -6,12 +6,14 @@ on:
     types: [created, edited, opened, closed, deleted]
   release:
     types: [published, edited, released, prereleased, deleted]
+  commit_comment:
+    types: [created]
   issues:
-    types: [opened, edited, deleted, closed, reopened, labeled, unlabeled, milestoned, demilestoned]
+    types: [opened, edited, deleted, closed, reopened, labeled, unlabeled, milestoned, demilestoned, assigned, unassigned, locked, unlocked]
   issue_comment:
     types: [created, edited, deleted]
   pull_request:
-    types: [opened, edited, closed, reopened, synchronize, labeled, unlabeled, ready_for_review, converted_to_draft]
+    types: [opened, edited, closed, reopened, synchronize, labeled, unlabeled, assigned, unassigned, locked, unlocked, milestoned, demilestoned, ready_for_review, converted_to_draft]
   pull_request_review_comment:
     types: [created, edited, deleted]
 

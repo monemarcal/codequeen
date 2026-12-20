@@ -14,7 +14,10 @@ def api(repo, path, method='GET', **body):
         cmd += ['--input', '-']
     elif method == 'GET' and not path.startswith('git/ref/'):
         cmd += ['--paginate', '--slurp']
-    data = json.loads(subprocess.check_output(cmd, input=json.dumps(body), text=True))
+    raw = subprocess.check_output(cmd, input=json.dumps(body), text=True)
+    if not raw.strip():
+        return None
+    data = json.loads(raw)
     return [item for page in data for item in page] if '--slurp' in cmd else data
 
 def bot(item):
@@ -36,6 +39,56 @@ def update(path, existing, fields):
     if delta:
         api(here, path, 'PATCH', **delta)
 
+def draft_status(pr, desired):
+    if pr.get('draft') == desired:
+        return
+    operation = 'convertPullRequestToDraft' if desired else 'markPullRequestReadyForReview'
+    query = ('mutation($id:ID!){' + operation +
+             '(input:{pullRequestId:$id}){pullRequest{isDraft}}}')
+    result = json.loads(subprocess.check_output(
+        ['gh','api','graphql','-f','query='+query,'-f','id='+pr['node_id']], text=True))
+    if result['data'][operation]['pullRequest']['isDraft'] != desired:
+        raise RuntimeError('PR draft status did not change')
+
+def lock_status(src, dst):
+    path = f"issues/{dst['number']}/lock"
+    reason = src.get('active_lock_reason')
+    if dst.get('locked') and not src.get('locked'):
+        api(here,path,'DELETE')
+    elif src.get('locked') and (not dst.get('locked') or reason!=dst.get('active_lock_reason')):
+        api(here,path,'PUT',**({'lock_reason':reason} if reason else {}))
+
+def links(pairs):
+    # Only manage edges between two mirrored issues of the same origin.
+    ids = {src['id']:dst['id'] for src,dst in pairs}
+    managed = set(ids.values())
+    remove,add = [],[]
+    for src,dst in pairs:
+        for suffix,summary,count in [('sub_issues','sub_issues_summary','total'),
+                                      ('dependencies/blocked_by','issue_dependencies_summary','total_blocked_by')]:
+            def related(repo,item):
+                stats = item.get(summary) or {}
+                if stats.get(count)==0:
+                    return set()
+                rows = api(repo,f"issues/{item['number']}/{suffix}?per_page=100")
+                return {r['id'] for r in rows}
+            wanted = {ids[i] for i in related(peer,src) if i in ids}
+            current = related(here,dst) & managed
+            path = f"issues/{dst['number']}/{suffix}"
+            remove.extend((path,i) for i in current-wanted)
+            add.extend((path,i) for i in wanted-current)
+    for path,i in remove:
+        if path.endswith('/sub_issues'):
+            api(here,path[:-1],'DELETE',sub_issue_id=i)
+        else:
+            api(here,path+'/'+str(i),'DELETE')
+    for path,i in add:
+        key = 'sub_issue_id' if path.endswith('/sub_issues') else 'issue_id'
+        api(here,path,'POST',**{key:i})
+
+issue_pairs = []
+locks = []
+eligible = {u['login'] for u in api(here,'assignees?per_page=100')}
 available_labels = {l['name'] for l in api(here, 'labels?per_page=100')}
 milestones = {m['title']: m['number'] for m in api(here, 'milestones?state=all')}
 
@@ -83,17 +136,19 @@ for src in reversed(api(peer, issues)):
         continue
     if pr and target and ('pull_request' in target or 'head' in target):
         mapping[number] = target['number']
-        if target.get('pull_request', {}).get('merged_at'):
-            continue
-        if src['state'] == 'open' and number in opened:
+        merged = target.get('pull_request', {}).get('merged_at')
+        if not merged and src['state'] == 'open' and number in opened:
             source = opened[number]
             current = local_prs.get(target['number'], target)
+            if current.get('state') == 'open':
+                draft_status(current,source['draft'])
             if (current.get('base', {}).get('ref') != source['base']['ref']
                     and aligned(source['base'])):
                 fields['base'] = source['base']['ref']
-        if target['state'] != src['state']:
+        if not merged and target['state'] != src['state']:
             fields['state'] = src['state']
-        update('pulls/' + str(target['number']), target, fields)
+        if not merged:
+            update('pulls/' + str(target['number']), target, fields)
         fields = {}
     else:
         if pr:
@@ -103,6 +158,14 @@ for src in reversed(api(peer, issues)):
             target = api(here, 'issues', 'POST', labels=names, **fields)
         mapping[number] = target['number']
         fields['state'] = src['state']
+    if not pr:
+        issue_pairs.append((src,target))
+        if src.get('state_reason') in ('completed','not_planned','reopened') and src['state_reason']!=target.get('state_reason'):
+            fields['state_reason'] = src['state_reason']
+    locks.append((src,target))
+    people = sorted(a['login'] for a in src.get('assignees',[]) if a['login'] in eligible)
+    if people != sorted(a['login'] for a in target.get('assignees',[])):
+        fields['assignees'] = people
     if sorted(l['name'] for l in target['labels']) != names:
         fields['labels'] = names
     goal = milestones.get((src.get('milestone') or {}).get('title'))
@@ -126,8 +189,8 @@ for path in ('issues/comments', 'pulls/comments'):
 
 # Only remove linked, bot-authored copies after a complete listing and a
 # second lookup. Never delete a human record because its mirror disappeared.
-def status(path):
-    result = subprocess.run(['gh', 'api', '-i', '--silent', f'repos/{peer}/{path}'],
+def status(path, repo=peer):
+    result = subprocess.run(['gh', 'api', '-i', '--silent', f'repos/{repo}/{path}'],
                             text=True, capture_output=True)
     first = result.stdout.splitlines()
     if not first or not first[0].startswith('HTTP/'):
@@ -159,3 +222,31 @@ for key, copy in comments.items():
     if status(path + match[3]) in (404, 410):
         subprocess.run(['gh', 'api', '-X', 'DELETE',
                         f"repos/{here}/issues/comments/{copy['id']}"], check=True)
+
+
+links(issue_pairs)
+for src,dst in locks:
+    lock_status(src,dst)
+
+# Commit comments belong to a SHA, independently of any PR.
+commit_copies = index(api(here,'comments?per_page=100'))
+for c in api(peer,'comments?per_page=100'):
+    if bot(c):
+        continue
+    key = marker(c)
+    seen.add(key)
+    target = commit_copies.get(key)
+    if target:
+        update('comments/'+str(target['id']),target,dict(body=content(c)))
+        continue
+    sha = c['commit_id']
+    if not re.fullmatch(r'[0-9a-f]{40}',sha) or status('commits/'+sha,here)!=200:
+        continue
+    fields = dict(body=content(c))
+    if c.get('path') and c.get('position'):
+        fields.update(path=c['path'],position=c['position'])
+    api(here,'commits/'+sha+'/comments','POST',**fields)
+for key,copy in commit_copies.items():
+    match = re.fullmatch(link+r'/commit/[0-9a-f]{40}#commitcomment-(\d+) -->',key)
+    if match and key not in seen and status('comments/'+match[1]) in (404,410):
+        api(here,'comments/'+str(copy['id']),'DELETE')

@@ -259,7 +259,9 @@ def sync(kind, key, fields, saved, other):
 
 def settings(state, other):
     props = ['description','homepage','topics','allow_merge_commit','allow_squash_merge',
-             'allow_rebase_merge','delete_branch_on_merge','allow_update_branch']
+             'allow_rebase_merge','delete_branch_on_merge','allow_update_branch',
+             'merge_commit_title','merge_commit_message',
+             'squash_merge_commit_title','squash_merge_commit_message']
     repo = api(here,admin=True)
     current = {k:repo[k] for k in props if k in repo}
     public = api(peer)
