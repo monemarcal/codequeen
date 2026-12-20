@@ -10,11 +10,13 @@ permissions:
   issues: write
   pull-requests: write
 concurrency:
-  group: codequeen-sync
+  group: ${{ github.event.deleted && github.run_id || 'codequeen-sync' }}
   cancel-in-progress: false
 jobs:
   reconcile:
-    if: github.repository == 'monemarcal/codequeen' || github.repository == 'tgoliveira11/codequeen'
+    if: >-
+      (github.repository == 'monemarcal/codequeen' || github.repository == 'tgoliveira11/codequeen') &&
+      !github.event.deleted
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -25,3 +25,13 @@ e combine com os demais colaboradores qual referência preservar.
 A ausência de uma referência em um dos lados é tratada como criação no outro.
 Para remover uma branch ou tag definitivamente, pause a sincronização nos dois lados,
 aguarde os jobs ativos terminarem, remova a referência em ambos e reative o workflow.
+
+## Avisos entre repositórios
+
+Notify CodeQueen peer reage a ações humanas em issues, PRs e comentários.
+O aviso cria e remove uma tag temporária no outro repositório apontando para
+a main dele. Reserve o prefixo de tags `codequeen-notify/` para esse uso.
+A criação dispara CodeQueen sync. Eventos próximos podem compartilhar uma
+reconciliação. A latência depende da fila do GitHub Actions.
+Comentários de linha em forks externos dependem da varredura periódica.
+Exclusões não são propagadas. O timer continua como recuperação.

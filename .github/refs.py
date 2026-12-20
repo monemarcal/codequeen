@@ -19,6 +19,8 @@ for kind, left, right in [('heads', 'refs/remotes/origin/', 'refs/remotes/peer/'
                           ('tags', 'refs/tags/', 'refs/peer-tags/')]:
     local, peer = refs(left), refs(right)
     for name in sorted(local.keys() | peer.keys()):
+        if kind == 'tags' and name.startswith('codequeen-notify/'):
+            continue
         a, b = local.get(name), peer.get(name)
         dest = f'refs/{kind}/{name}'
         if a == b:

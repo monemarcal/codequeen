@@ -1,0 +1,52 @@
+name: Notify CodeQueen peer
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, milestoned, demilestoned]
+  issue_comment:
+    types: [created, edited]
+  pull_request_target:
+    types: [opened, edited, closed, reopened, synchronize, labeled, unlabeled, ready_for_review, converted_to_draft]
+  pull_request_review_comment:
+    types: [created, edited]
+
+permissions:
+  contents: read
+concurrency:
+  group: codequeen-notify
+  cancel-in-progress: false
+jobs:
+  notify:
+    if: >-
+      (github.repository == 'tgoliveira11/codequeen' || github.repository == 'monemarcal/codequeen') &&
+      github.event.sender.type == 'User' &&
+      (github.event_name != 'pull_request_review_comment' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # Never check out PR code or interpolate submitted text into the shell.
+      - name: Signal the peer using its own main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPLOY_KEY: ${{ secrets.CODEQUEEN_PUSH_KEY }}
+          PEER: ${{ github.repository_owner == 'monemarcal' && 'tgoliveira11/codequeen' || 'monemarcal/codequeen' }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/peer-key"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          unset DEPLOY_KEY
+          gh api meta --jq '.ssh_keys[] | "github.com " + .' > "$RUNNER_TEMP/github-hosts"
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/github-hosts"
+          git init --bare -q signal.git
+          cd signal.git
+          git remote add peer "git@github.com:$PEER.git"
+          git fetch --no-tags --depth=1 peer refs/heads/main
+          sha=$(git rev-parse FETCH_HEAD)
+          ref="refs/tags/codequeen-notify/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git push peer "$sha:$ref"
+          for delay in 1 3 5; do
+            git push --force-with-lease="$ref:$sha" peer ":$ref" && exit 0
+            sleep "$delay"
+          done
+          exit 1
