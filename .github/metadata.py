@@ -2,6 +2,7 @@
 import json
 import os
 import subprocess
+from urllib.parse import quote
 
 here = os.environ['GITHUB_REPOSITORY']
 peer = next(r for r in ('monemarcal/codequeen', 'tgoliveira11/codequeen') if r != here)
@@ -10,10 +11,10 @@ def api(repo, path, method='GET', **body):
     cmd = ['gh', 'api', f'repos/{repo}/{path}', '-X', method]
     if body:
         cmd += ['--input', '-']
-    elif method == 'GET':
+    elif method == 'GET' and not path.startswith('git/ref/'):
         cmd += ['--paginate', '--slurp']
     data = json.loads(subprocess.check_output(cmd, input=json.dumps(body), text=True))
-    return [item for page in data for item in page] if method == 'GET' else data
+    return [item for page in data for item in page] if '--slurp' in cmd else data
 
 def bot(item):
     return item['user']['login'].endswith('[bot]')
@@ -51,7 +52,24 @@ local = api(here, issues)
 copies = index(local)
 originals = {marker(r): r for r in local if not bot(r)}
 comments = index(api(here, 'issues/comments?per_page=100'))
+opened = {p['number']: p for p in api(peer, 'pulls?per_page=100')}
+local_prs = {p['number']: p for p in api(here, 'pulls?per_page=100')}
 mapping = {}
+
+def aligned(branch):
+    path = 'git/ref/heads/' + quote(branch['ref'], safe='/')
+    return api(here, path)['object']['sha'] == branch['sha']
+
+def native(source, fields):
+    # Never substitute a local branch for an untrusted fork's head.
+    head, base = source['head'], source['base']
+    if (head['repo'] or {}).get('full_name') != peer:
+        return None
+    if not aligned(head) or not aligned(base):
+        raise RuntimeError('Branches out of sync for ' + source['html_url'])
+    return api(here, 'pulls', 'POST', head=head['ref'], base=base['ref'],
+               draft=source['draft'], **fields)
+
 for src in reversed(api(peer, issues)):
     number = src['number']
     if bot(src):
@@ -61,19 +79,42 @@ for src in reversed(api(peer, issues)):
                 mapping[number] = original['number']
         continue
     pr = src.get('pull_request')
-    prefix = ('[PR merged] ' if pr.get('merged_at') else '[PR] ') if pr else ''
-    fields = dict(title=(prefix + src['title'])[:250], body=content(src))
     target = copies.get(marker(src))
     names = sorted(l['name'] for l in src['labels'])
-    if not target:
-        target = api(here, 'issues', 'POST', labels=names, **fields)
-    mapping[number] = target['number']
+    fields = dict(title=src['title'], body=content(src))
+    if pr and number in opened and not target:
+        target = native(opened[number], fields)
+    if pr and not target and number not in opened:
+        # A completed PR cannot be recreated after its commits have landed.
+        continue
+    if pr and target and ('pull_request' in target or 'head' in target):
+        mapping[number] = target['number']
+        if target.get('pull_request', {}).get('merged_at'):
+            continue
+        if src['state'] == 'open' and number in opened:
+            source = opened[number]
+            current = local_prs.get(target['number'], target)
+            if (current.get('base', {}).get('ref') != source['base']['ref']
+                    and aligned(source['base'])):
+                fields['base'] = source['base']['ref']
+        if target['state'] != src['state']:
+            fields['state'] = src['state']
+        update('pulls/' + str(target['number']), target, fields)
+        fields = {}
+    else:
+        if pr:
+            prefix = '[PR merged] ' if pr.get('merged_at') else '[PR] '
+            fields['title'] = (prefix + src['title'])[:250]
+        if not target:
+            target = api(here, 'issues', 'POST', labels=names, **fields)
+        mapping[number] = target['number']
+        fields['state'] = src['state']
     if sorted(l['name'] for l in target['labels']) != names:
         fields['labels'] = names
     goal = milestones.get((src.get('milestone') or {}).get('title'))
     if goal != (target.get('milestone') or {}).get('number'):
         fields['milestone'] = goal
-    update('issues/' + str(target['number']), target, dict(state=src['state'], **fields))
+    update('issues/' + str(target['number']), target, fields)
 
 for path in ('issues/comments', 'pulls/comments'):
     for c in api(peer, path + '?per_page=100'):

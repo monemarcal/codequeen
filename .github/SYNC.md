@@ -8,8 +8,12 @@ O workflow compara branches e tags a cada push em uma referência com o workflow
 A verificação agendada a cada 15 minutos também cobre branches antigas e pode atrasar.
 Para antecipar a verificação, use **Run workflow** na main.
 Alterações em issues e comentários são buscadas pelo repositório que recebe a cópia.
-Edite o registro original. PRs são representados por issues vinculadas e devem ser
-revisados e integrados no repositório de origem.
+Edite o registro original. Um PR humano aberto entre branches do mesmo repositório
+gera um PR nativo na próxima execução do outro lado, quando as duas branches coincidem.
+A origem controla título, descrição, base e fechamento. Integre uma única vez, na origem.
+Aprovações e verificações são locais. O robô não aprova nem executa merges.
+PRs de forks externos usam issues vinculadas. PRs encerrados antes da primeira
+sincronização não são recriados. Registros históricos permanecem como estavam.
 
 ## Conflitos e exclusões
 
