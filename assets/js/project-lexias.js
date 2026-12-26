@@ -1,0 +1,68 @@
+(function () {
+'use strict';
+const projects=[["wallet","2019–present","RecargaPay","Digital financial products","Produtos financeiros digitais","Product evolution across payments, financial services and digital experiences in a regulated ecosystem.","Evolução de produtos em pagamentos, serviços financeiros e experiências digitais em um ecossistema regulado.","Product · Fintech · Data","Product · Fintech · Dados",["front","kiprev","transport"]],["transport","2019–2022","RecargaPay","Transport & digital journeys","Transporte e jornadas digitais","Development of transport product journeys, connecting customer experience, integrations and multichannel solutions.","Desenvolvimento de jornadas de transporte, conectando experiência do cliente, integrações e soluções multicanal.","Mobility · UX · Integration","Mobilidade · UX · Integração",["mobility","wallet","design"]],["women","2024–present","Women Leaders in Fintech","Women in fintech","Mulheres em fintech","Product-community initiatives supporting female leadership, knowledge exchange and professional networks.","Iniciativas de comunidade de produto voltadas à liderança feminina, troca de conhecimento e redes profissionais.","Leadership · Community","Liderança · Comunidade",["academy","wallet","communication"]],["mobility","2016–2018","TecleTaxi","Corporate mobility platform","Plataforma de mobilidade corporativa","Building and launching a digital mobility business, connecting product, business strategy and operations.","Construção e lançamento de um negócio digital de mobilidade, conectando produto, estratégia e operações.","Mobility · 0→1 · Strategy","Mobilidade · 0→1 · Estratégia",["transport","front","design"]],["front","2012–2016","FrontPay","Digital payments platform","Plataforma de pagamentos digitais","Conception and development of a digital payments product, from business modeling to MVP.","Concepção e desenvolvimento de um produto de pagamentos digitais, da modelagem de negócio ao MVP.","Fintech · 0→1 · Product","Fintech · 0→1 · Produto",["wallet","mobility","kiprev"]],["kiprev","2009","Kiman Solutions","Kiprev Portal","Kiprev Portal","Product and interface development for a configurable portal serving insurance and financial-services clients.","Desenvolvimento de produto e interface de um portal configurável para clientes de seguros e serviços financeiros.","Insurance · UX · Technology","Seguros · UX · Tecnologia",["front","wallet","portals"]],["design","2006–2018","Blume Design","Digital transformation & design","Transformação digital e design","Digital design, branding and innovation initiatives for organizations across multiple industries.","Iniciativas de design digital, branding e inovação para organizações de diferentes setores.","Design · Strategy · Innovation","Design · Estratégia · Inovação",["portals","mobility","academy"]],["portals","2006–2012","BRQ · Emphasys · Programmers","Enterprise digital portals","Portais digitais corporativos","Digital product and interface projects in banking, retail and corporate environments.","Projetos de produto digital e interface em ambientes bancários, de varejo e corporativos.","UX · Enterprise · Technology","UX · Corporativo · Tecnologia",["kiprev","design","gvconsult"]],["gvconsult","2003–2005","FGV","GVConsult & digital consulting","GVConsult e consultoria digital","Creation of GVConsult and development of digital transformation and knowledge-oriented initiatives.","Criação do GVConsult e desenvolvimento de iniciativas de transformação digital e conhecimento.","Consulting · Knowledge · Technology","Consultoria · Conhecimento · Tecnologia",["academy","portals","design"]],["academy","Academic journey","Design Digital · ESPM · FGV-SP","Academia","Academia","Digital Design education, postgraduate Marketing studies and guest teaching at FGV-SP: knowledge connected to practice.","Formação em Design Digital, pós-graduação em Marketing e docência convidada na FGV-SP: conhecimento conectado à prática.","Education · Teaching · Research","Educação · Docência · Conhecimento",["gvconsult","design","women"]],["communication","1999–2000","Unicomm","Digital communication & events","Comunicação digital e eventos","Communication and public-relations initiatives, connecting business audiences, events and digital innovation.","Iniciativas de comunicação e relações públicas, conectando públicos de negócios, eventos e inovação digital.","Communication · People","Comunicação · Pessoas",["women","design","gvconsult"]]];
+const map=Object.fromEntries(projects.map(p=>[p[0],p]));
+const order=['women','wallet','transport','mobility','front','kiprev','design','portals','gvconsult','communication','academy'];
+const lang=()=>document.documentElement.lang==='pt'?'pt':'en';
+const tr=(en,pt)=>lang()==='pt'?pt:en;
+const name=p=>p[lang()==='pt'?4:3], desc=p=>p[lang()==='pt'?6:5], tags=p=>p[lang()==='pt'?8:7];
+const date=p=>lang()==='pt'?p[1].replace('present','atual').replace('Academic journey','Trajetória acadêmica'):p[1];
+const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function el(tag,cls,txt){const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;}
+function link(id){return 'lab.html?lang='+lang()+'#'+id;}
+function drawDetails(target,p,lab,select){
+  target.replaceChildren();
+  target.append(el('div','lexia-meta',date(p)+' · '+p[2]),el('h3','lexia-title',name(p)),el('p','lexia-description',desc(p)));
+  const list=el('div','lexia-tags');tags(p).split(' · ').forEach(t=>list.append(el('span','',t)));target.append(list);
+  if(lab){const rel=el('div','lexia-rel');rel.append(el('span','',tr('Connected projects','Projetos conectados')));p[9].forEach(id=>{const n=el('button','lexia-link',name(map[id]));n.type='button';n.addEventListener('click',()=>select(id,true));rel.append(n)});target.append(rel);}
+  else {const a=el('a','lexia-link',tr('Explore project connections','Explorar conexões do projeto'));a.href=link(p[0]);target.append(a);}
+}
+function timeline(){
+  const mount=document.getElementById('timeline-carousel');if(!mount)return;const detail=document.getElementById('path-detail');
+  let active='women';let buttons=[];
+  function choose(id){active=id;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));drawDetails(detail,map[id],false);}
+  function render(){
+    mount.replaceChildren();buttons=[];
+    order.forEach(id=>{const p=map[id];const item=el('article','path-milestone');item.dataset.carouselSlide=id;
+      const b=el('button','path-node');b.type='button';b.dataset.id=id;b.setAttribute('aria-pressed','false');
+      b.append(el('i','path-dot'),el('span','path-date',date(p)),el('span','path-name',name(p)),el('span','path-context',p[2]));
+      b.addEventListener('click',()=>choose(id));buttons.push(b);item.append(el('h3','path-sr-title',name(p)),b);mount.append(item);
+    });choose(active);
+  }
+  render();
+  const prev=document.getElementById('path-prev'),next=document.getElementById('path-next');
+  function move(d){const first=mount.querySelector('.path-milestone');if(first)mount.scrollBy({left:d*(first.offsetWidth+18)*2,behavior:reduced()?'auto':'smooth'});}
+  prev.addEventListener('click',()=>move(-1));next.addEventListener('click',()=>move(1));
+  const navLab=document.querySelectorAll('.lab-entry');
+  function updateLinks(){navLab.forEach(a=>a.href='lab.html?lang='+lang());}
+  updateLinks();
+  new MutationObserver(()=>{render();updateLinks();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+}
+function lab(){
+  const graph=document.getElementById('lab-graph');if(!graph)return;
+  const detail=document.getElementById('lab-detail'), nodes=graph.querySelector('.lab-nodes'), svg=graph.querySelector('svg');
+  const param=new URLSearchParams(location.search);document.documentElement.lang=param.get('lang')==='pt'?'pt':'en';
+  let active=map[location.hash.slice(1)]?location.hash.slice(1):'wallet',buttons={};
+  const layout=['women','wallet','transport','design','hub','front','mobility','kiprev','portals','communication','academy','gvconsult'];
+  function edge(a,b){const ra=a.querySelector('.lab-dot').getBoundingClientRect(),rb=b.querySelector('.lab-dot').getBoundingClientRect(),r=graph.getBoundingClientRect();
+    const x=ra.x+ra.width/2-r.x,y=ra.y+ra.height/2-r.y,X=rb.x+rb.width/2-r.x,Y=rb.y+rb.height/2-r.y;
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M'+x+' '+y+' Q'+((x+X)/2+18)+' '+((y+Y)/2-22)+' '+X+' '+Y);
+    p.setAttribute('class','lab-edge'+(a.dataset.id===active||b.dataset.id===active?' active':''));svg.append(p);}
+  function draw(){svg.replaceChildren();const r=graph.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+r.width+' '+r.height);const seen=new Set();
+    projects.forEach(p=>{edge(buttons.hub,buttons[p[0]]);p[9].forEach(id=>{const key=[p[0],id].sort().join('|');if(!seen.has(key)){seen.add(key);edge(buttons[p[0]],buttons[id]);}});});
+  }
+  function choose(id,scroll){
+    if(!map[id])return;active=id;Object.values(buttons).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));drawDetails(detail,map[id],true,choose);draw();
+    if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+    if(scroll&&window.innerWidth<650)detail.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'nearest'});
+    if(typeof window.gtag==='function')gtag('event','lab_lexia_view',{item_id:id,item_title:name(map[id]),page_language:lang()});
+  }
+  function render(){nodes.replaceChildren();buttons={};layout.forEach(id=>{const b=el('button','lab-node'+(id==='hub'?' lab-hub':id==='academy'?' lab-academy':''));b.type='button';b.dataset.id=id;b.setAttribute('aria-pressed','false');b.append(el('i','lab-dot'),el('span','lab-name',id==='hub'?'My Digital Lab':name(map[id])));if(id!=='hub')b.append(el('small','lab-context',map[id][2]));b.addEventListener('click',()=>choose(id==='hub'?'wallet':id,true));nodes.append(b);buttons[id]=b});
+    document.getElementById('lab-intro').textContent=tr('Explore projects through their connections.','Explore projetos por suas conexões.');
+    document.getElementById('lab-back').textContent=tr('← Home','← Início');document.getElementById('lab-lang').textContent=tr('PT','EN');choose(active,false);
+  }
+  document.getElementById('lab-lang').addEventListener('click',()=>{document.documentElement.lang=lang()==='pt'?'en':'pt';render()});
+  render();new ResizeObserver(draw).observe(graph);window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(map[id]&&id!==active)choose(id,false)});
+}
+timeline();lab();
+})();
