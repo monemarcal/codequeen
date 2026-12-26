@@ -91,6 +91,7 @@
   <link rel="stylesheet" href="assets/css/bootsnav.css">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="assets/css/project-lexias.css">
   <style>
     .lang-toggle-btn {
       display: inline-flex; align-items: center; gap: 6px;
@@ -236,7 +237,8 @@
           <div class="collapse navbar-collapse menu-ui-design" id="navbar-menu">
             <ul class="nav navbar-nav navbar-right" data-in="fadeInDown" data-out="fadeOutUp">
               <li class="smooth-menu active"></li>
-              <li class="smooth-menu"><a href="#timeline">[My Digital Lab]</a></li>
+              <li class="smooth-menu"><a href="#timeline">[My Path]</a></li>
+              <li><a class="lab-entry" href="lab.html">[My Digital Lab]</a></li>
               <li class="smooth-menu">
                 <button class="lang-toggle-btn" onclick="toggleLang()" id="lang-btn">PT</button>
               </li>
@@ -317,21 +319,30 @@
     </div>
   </section>
 
-  <section id="timeline" class="timeline-section">
-    <div class="section-heading text-center">
-      <h2>
-        <span class="lang-block lang-pt">Minha Trajetória</span>
-        <span class="lang-block lang-en active">My Path</span>
-      </h2>
-    </div>
-    <div class="timeline-hint">
-      <span class="timeline-hint-arrow">
-        <span class="lang-block lang-pt">arraste para ver mais</span><span class="lang-block lang-en active">drag to see more</span>
-        <span class="arrow-icon">&#8594;</span>
-      </span>
-    </div>
-    <div class="timeline-carousel-mount">
-      <div id="timeline-carousel"></div>
+  <section id="timeline" class="timeline-section project-path">
+    <div class="path-inner">
+      <div class="path-header">
+        <div>
+          <h2><span class="lang-block lang-pt">Minha trajetória</span><span class="lang-block lang-en active">My Path</span></h2>
+          <p class="path-intro"><span class="lang-block lang-pt">Projetos que conectam ideias, tecnologia e pessoas.</span><span class="lang-block lang-en active">Projects connecting ideas, technology and people.</span></p>
+        </div>
+        <div class="path-controls"><button id="path-prev" type="button" data-arrow="prev" aria-label="Previous projects">←</button><button id="path-next" type="button" data-arrow="next" aria-label="Next projects">→</button></div>
+      </div>
+      <div class="path-stage">
+        <svg class="path-ribbons" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ribbon-pink"><stop stop-color="#ff548f" stop-opacity=".07"/><stop offset=".28" stop-color="#ed5cc0" stop-opacity=".64"/><stop offset=".62" stop-color="#b777e8" stop-opacity=".27"/><stop offset="1" stop-color="#ef62b9" stop-opacity=".02"/></linearGradient>
+            <linearGradient id="ribbon-violet"><stop stop-color="#8971f0" stop-opacity=".04"/><stop offset=".35" stop-color="#aa8fff" stop-opacity=".62"/><stop offset=".7" stop-color="#e97ac9" stop-opacity=".22"/><stop offset="1" stop-color="#9075ee" stop-opacity=".08"/></linearGradient>
+          </defs>
+          <path class="wave" fill="url(#ribbon-pink)" d="M0 125 C110 150 185 10 310 32 S500 150 625 100 S805 10 925 77 S1070 148 1200 59 L1200 114 C1070 190 990 117 925 108 S750 106 625 133 S447 75 310 70 S135 188 0 161 Z"/>
+          <path class="wave" fill="url(#ribbon-violet)" d="M0 157 C132 132 215 144 365 37 S540 74 690 97 S870 74 1000 54 S1160 32 1200 66 L1200 97 C1090 81 1060 110 1000 105 S822 125 690 123 S505 76 365 79 S146 183 0 187 Z"/>
+          <path class="wave" fill="url(#ribbon-pink)" opacity=".47" d="M0 185 C140 240 220 144 340 152 S530 219 665 161 S850 142 980 180 S1125 160 1200 138 L1200 174 C1120 208 1070 220 980 209 S798 193 665 196 S474 196 340 180 S143 245 0 212 Z"/>
+        </svg>
+        <div id="timeline-carousel" class="path-track" aria-label="Project timeline"></div>
+      </div>
+      <section id="path-detail" class="lexia-detail" aria-live="polite"></section>
+      <div class="path-footer"><a class="lab-entry lab-entry-secondary" href="lab.html"><span class="lang-block lang-pt">Explorar o My Digital Lab</span><span class="lang-block lang-en active">Explore My Digital Lab</span></a></div>
+      <noscript><a class="lab-entry-secondary" href="lab.html">My Digital Lab</a></noscript>
     </div>
   </section>
 
@@ -413,7 +424,7 @@
       applyPreference();
     })();
   </script>
-  <script type="module" src="assets/js/timeline-carousel.js"></script>
+  <script src="assets/js/project-lexias.js"></script>
   <script src="assets/js/analytics.js"></script>
 </body>
 </html>
