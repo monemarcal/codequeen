@@ -46,25 +46,86 @@ function lab(){
   const param=new URLSearchParams(location.search);document.documentElement.lang=param.get('lang')==='pt'?'pt':'en';
   let active=map[location.hash.slice(1)]?location.hash.slice(1):'wallet',buttons={};
   const layout=['women','wallet','transport','design','hub','front','mobility','kiprev','portals','communication','academy','gvconsult'];
-  function edge(a,b){const ra=a.querySelector('.lab-dot').getBoundingClientRect(),rb=b.querySelector('.lab-dot').getBoundingClientRect(),r=graph.getBoundingClientRect();
-    const x=ra.x+ra.width/2-r.x,y=ra.y+ra.height/2-r.y,X=rb.x+rb.width/2-r.x,Y=rb.y+rb.height/2-r.y;
-    const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M'+x+' '+y+' Q'+((x+X)/2+18)+' '+((y+Y)/2-22)+' '+X+' '+Y);
-    p.setAttribute('class','lab-edge'+(a.dataset.id===active||b.dataset.id===active?' active':''));svg.append(p);}
-  function draw(){svg.replaceChildren();const r=graph.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+r.width+' '+r.height);const seen=new Set();
-    projects.forEach(p=>{edge(buttons.hub,buttons[p[0]]);p[9].forEach(id=>{const key=[p[0],id].sort().join('|');if(!seen.has(key)){seen.add(key);edge(buttons[p[0]],buttons[id]);}});});
+  // Living neural graph: keep the hit targets stable on hover/focus, but
+  // let the other nodes and their connecting curves breathe together.
+  graph.classList.add('lab-living');
+  const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let motionOn=!motionPreference.matches, inView=true, frame=0, last=0, elapsed=0, previous=0;
+  let centers={}, offsets={}, connections=[];
+  const ns='http://www.w3.org/2000/svg';
+  const motionButton=el('button','lab-motion');motionButton.type='button';
+  const intro=document.getElementById('lab-intro');intro.insertAdjacentElement('afterend',motionButton);
+  function motionLabel(){motionButton.textContent=motionOn?tr('Pause motion','Pausar movimento'):tr('Enable motion','Ativar movimento');motionButton.setAttribute('aria-pressed',String(motionOn));graph.classList.toggle('motion-paused',!motionOn||!inView||document.hidden);}
+  function makeEdges(){
+    svg.replaceChildren();connections=[];
+    const seen=new Set();
+    function edge(a,b){const key=[a,b].sort().join('|');if(seen.has(key))return;seen.add(key);
+      const p=document.createElementNS(ns,'path'),pulse=document.createElementNS(ns,'path');
+      p.setAttribute('class','lab-edge');pulse.setAttribute('class','lab-pulse');
+      svg.append(p,pulse);connections.push({a,b,p,pulse,seed:connections.length*.73});
+    }
+    projects.forEach(p=>{edge('hub',p[0]);p[9].forEach(id=>edge(p[0],id));});
+    markEdges();
   }
+  function markEdges(){
+    connections.forEach(e=>{const selected=e.a===active||e.b===active;
+      e.p.classList.toggle('active',selected);e.pulse.classList.toggle('active',selected);
+      e.pulse.style.animationDelay=(-e.seed)+'s';});
+  }
+  function geometry(){
+    const r=graph.getBoundingClientRect();svg.setAttribute('viewBox','0 0 '+r.width+' '+r.height);
+    Object.entries(buttons).forEach(([id,b])=>{
+      const dot=b.querySelector('.lab-dot').getBoundingClientRect(),offset=offsets[id]||{x:0,y:0};
+      centers[id]={x:dot.x+dot.width/2-r.x-offset.x,y:dot.y+dot.height/2-r.y-offset.y};
+    });
+    paint(elapsed);
+  }
+  function paint(t){
+    const compact=graph.clientWidth<620;
+    Object.entries(buttons).forEach(([id,b],i)=>{
+      if(!centers[id])return;
+      const stationary=b.matches(':hover,:focus-visible');
+      const amp=id==='hub'?1.5:compact?3:10;
+      const seed=i*1.17;
+      const desired={x:Math.sin(t*.00048+seed)*amp + (compact?0:Math.sin(seed*2)*12),y:Math.cos(t*.00038+seed*1.3)*amp*.85+(compact?0:Math.cos(seed*1.9)*9)};
+      let o=offsets[id]||{x:0,y:0};
+      if(motionOn&&!stationary){o={x:o.x+(desired.x-o.x)*.10,y:o.y+(desired.y-o.y)*.10};}
+      offsets[id]=o;b.style.transform='translate3d('+o.x.toFixed(2)+'px,'+o.y.toFixed(2)+'px,0)';
+    });
+    connections.forEach(e=>{
+      if(!centers[e.a]||!centers[e.b])return;
+      const a=centers[e.a],b=centers[e.b],u=offsets[e.a]||{x:0,y:0},v=offsets[e.b]||{x:0,y:0};
+      const x=a.x+u.x,y=a.y+u.y,X=b.x+v.x,Y=b.y+v.y;
+      const dx=X-x,dy=Y-y,len=Math.hypot(dx,dy)||1;
+      const bend=(compact?12:30)*Math.sin(e.seed+t*.00033);
+      const nx=-dy/len*bend,ny=dx/len*bend;
+      const d='M'+x.toFixed(1)+' '+y.toFixed(1)+' C'+(x+dx*.31+nx).toFixed(1)+' '+(y+dy*.31+ny).toFixed(1)+' '+(x+dx*.69-nx*.55).toFixed(1)+' '+(y+dy*.69-ny*.55).toFixed(1)+' '+X.toFixed(1)+' '+Y.toFixed(1);
+      e.p.setAttribute('d',d);e.pulse.setAttribute('d',d);
+    });
+  }
+  function shouldRun(){return motionOn&&inView&&!document.hidden;}
+  function tick(now){frame=0;if(!shouldRun()){previous=0;return;}
+    if(!previous)previous=now;elapsed+=Math.min(80,now-previous);previous=now;
+    if(now-last>32){paint(elapsed);last=now;}frame=requestAnimationFrame(tick);
+  }
+  function syncMotion(){motionLabel();if(shouldRun()&&!frame){previous=0;frame=requestAnimationFrame(tick);}else if(!shouldRun()&&frame){cancelAnimationFrame(frame);frame=0;previous=0;} }
+  motionButton.addEventListener('click',()=>{motionOn=!motionOn;syncMotion();});
+  const onPreference=()=>{motionOn=!motionPreference.matches;syncMotion();};
+  if(motionPreference.addEventListener)motionPreference.addEventListener('change',onPreference);else motionPreference.addListener(onPreference);
+  document.addEventListener('visibilitychange',syncMotion);
+  if('IntersectionObserver' in window)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;syncMotion();},{threshold:0}).observe(graph);
   function choose(id,scroll){
-    if(!map[id])return;active=id;Object.values(buttons).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));drawDetails(detail,map[id],true,choose);draw();
+    if(!map[id])return;active=id;Object.values(buttons).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));drawDetails(detail,map[id],true,choose);markEdges();paint(elapsed);
     if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
     if(scroll&&window.innerWidth<650)detail.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'nearest'});
     if(typeof window.gtag==='function')gtag('event','lab_lexia_view',{item_id:id,item_title:name(map[id]),page_language:lang()});
   }
-  function render(){nodes.replaceChildren();buttons={};layout.forEach(id=>{const b=el('button','lab-node'+(id==='hub'?' lab-hub':id==='academy'?' lab-academy':''));b.type='button';b.dataset.id=id;b.setAttribute('aria-pressed','false');b.append(el('i','lab-dot'),el('span','lab-name',id==='hub'?'My Digital Lab':name(map[id])));if(id!=='hub')b.append(el('small','lab-context',map[id][2]));b.addEventListener('click',()=>choose(id==='hub'?'wallet':id,true));nodes.append(b);buttons[id]=b});
+  function render(){nodes.replaceChildren();buttons={};centers={};offsets={};layout.forEach(id=>{const b=el('button','lab-node'+(id==='hub'?' lab-hub':id==='academy'?' lab-academy':''));b.type='button';b.dataset.id=id;b.setAttribute('aria-pressed','false');b.append(el('i','lab-dot'),el('span','lab-name',id==='hub'?'My Digital Lab':name(map[id])));if(id!=='hub')b.append(el('small','lab-context',map[id][2]));b.addEventListener('click',()=>choose(id==='hub'?'wallet':id,true));nodes.append(b);buttons[id]=b});
     document.getElementById('lab-intro').textContent=tr('Explore projects through their connections.','Explore projetos por suas conexões.');
-    document.getElementById('lab-back').textContent=tr('← Home','← Início');document.getElementById('lab-lang').textContent=tr('PT','EN');choose(active,false);
+    document.getElementById('lab-back').textContent=tr('← Home','← Início');document.getElementById('lab-lang').textContent=tr('PT','EN');makeEdges();geometry();choose(active,false);syncMotion();
   }
   document.getElementById('lab-lang').addEventListener('click',()=>{document.documentElement.lang=lang()==='pt'?'en':'pt';render()});
-  render();new ResizeObserver(draw).observe(graph);window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(map[id]&&id!==active)choose(id,false)});
+  render();if('ResizeObserver' in window)new ResizeObserver(geometry).observe(graph);else window.addEventListener('resize',geometry);window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(map[id]&&id!==active)choose(id,false)});
 }
 timeline();lab();
 })();
