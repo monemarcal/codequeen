@@ -19,8 +19,10 @@ function drawDetails(target,p,lab,select){
 }
 function timeline(){
   const mount=document.getElementById('timeline-carousel');if(!mount)return;const detail=document.getElementById('path-detail');
-  let active='women';let buttons=[];
-  function choose(id){active=id;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));drawDetails(detail,map[id],false);}
+  let active='women';let buttons=[];const stage=mount.parentElement;
+  function positionDetail(){if(window.matchMedia('(max-width:767px)').matches){const b=buttons.find(b=>b.dataset.id===active);if(b)b.parentElement.append(detail);}else stage.after(detail);}
+  function choose(id){active=id;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));drawDetails(detail,map[id],false);positionDetail();}
+  window.addEventListener('resize',positionDetail);
   function render(){
     mount.replaceChildren();buttons=[];
     order.forEach(id=>{const p=map[id];const item=el('article','path-milestone');item.dataset.carouselSlide=id;
