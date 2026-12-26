@@ -22,7 +22,7 @@ async function timeline(){
   const detail=document.getElementById('path-detail'),stage=mount.parentElement;
   const {TIMELINE_ITEMS}=await import('./timeline-data.js');
   // Keep the original job history as the source of truth; sort by start year.
-  const career=TIMELINE_ITEMS.slice().sort((a,b)=>parseInt(b.id,10)-parseInt(a.id,10));
+  const career=TIMELINE_ITEMS.slice().sort((a,b)=>a.id==='2019–Presente'?-1:b.id==='2019–Presente'?1:parseInt(b.id,10)-parseInt(a.id,10));
   const careerMap=Object.fromEntries(career.map(p=>[p.id,p]));
   let active=career[0].id,buttons=[];
   const parts=p=>{const title=p.title[lang()],split=title.indexOf(' — ');const period=title.slice(0,split),rest=title.slice(split+3),divider=rest.indexOf(' · ');return {period,role:divider<0?rest:rest.slice(0,divider),company:divider<0?'':rest.slice(divider+3)};};
