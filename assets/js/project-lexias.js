@@ -17,19 +17,34 @@ function drawDetails(target,p,lab,select){
   if(lab){const rel=el('div','lexia-rel');rel.append(el('span','',tr('Connected projects','Projetos conectados')));p[9].forEach(id=>{const n=el('button','lexia-link',name(map[id]));n.type='button';n.addEventListener('click',()=>select(id,true));rel.append(n)});target.append(rel);}
   else {const a=el('a','lexia-link',tr('Explore project connections','Explorar conexões do projeto'));a.href=link(p[0]);target.append(a);}
 }
-function timeline(){
-  const mount=document.getElementById('timeline-carousel');if(!mount)return;const detail=document.getElementById('path-detail');
-  let active='women';let buttons=[];const stage=mount.parentElement;
-  function positionDetail(){if(window.matchMedia('(max-width:767px)').matches){const b=buttons.find(b=>b.dataset.id===active);if(b)b.parentElement.append(detail);}else stage.after(detail);}
-  function choose(id){active=id;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));drawDetails(detail,map[id],false);positionDetail();}
+async function timeline(){
+  const mount=document.getElementById('timeline-carousel');if(!mount)return;
+  const detail=document.getElementById('path-detail'),stage=mount.parentElement;
+  const {TIMELINE_ITEMS}=await import('./timeline-data.js');
+  // Keep the original job history as the source of truth; sort by start year.
+  const career=TIMELINE_ITEMS.slice().sort((a,b)=>parseInt(b.id,10)-parseInt(a.id,10));
+  const careerMap=Object.fromEntries(career.map(p=>[p.id,p]));
+  let active=career[0].id,buttons=[];
+  const parts=p=>{const title=p.title[lang()],split=title.indexOf(' — ');const period=title.slice(0,split),rest=title.slice(split+3),divider=rest.indexOf(' · ');return {period,role:divider<0?rest:rest.slice(0,divider),company:divider<0?'':rest.slice(divider+3)};};
+  function positionDetail(){if(window.matchMedia('(max-width:767px)').matches){const b=buttons.find(b=>b.dataset.id===active);if(b&&detail.parentElement!==b.parentElement)b.parentElement.append(detail);}else if(detail.previousElementSibling!==stage)stage.after(detail);}
+  function choose(id){
+    active=id;const p=careerMap[id],v=parts(p);
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));
+    detail.replaceChildren(el('div','lexia-meta',v.period+(v.company?' · '+v.company:'')),el('h3','lexia-title',v.role),el('p','lexia-description',p.body[lang()]));
+    const tags=el('div','lexia-tags');p.tags[lang()].split(' · ').forEach(t=>tags.append(el('span','',t)));detail.append(tags);
+    positionDetail();
+  }
   window.addEventListener('resize',positionDetail);
   function render(){
     mount.replaceChildren();buttons=[];
-    order.forEach(id=>{const p=map[id];const item=el('article','path-milestone');item.dataset.carouselSlide=id;
-      const b=el('button','path-node');b.type='button';b.dataset.id=id;b.setAttribute('aria-pressed','false');
-      b.append(el('i','path-dot'),el('span','path-date',date(p)),el('span','path-name',name(p)),el('span','path-context',p[2]));
-      b.addEventListener('click',()=>choose(id));buttons.push(b);item.append(el('h3','path-sr-title',name(p)),b);mount.append(item);
+    career.forEach(p=>{const v=parts(p),item=el('article','path-milestone');item.dataset.carouselSlide=p.id;
+      const b=el('button','path-node');b.type='button';b.dataset.id=p.id;b.setAttribute('aria-pressed','false');
+      b.append(el('i','path-dot'),el('span','path-date',v.period),el('span','path-name',v.role),el('span','path-context',v.company));
+      b.addEventListener('click',()=>choose(p.id));buttons.push(b);item.append(el('h3','path-sr-title',p.title[lang()]),b);mount.append(item);
     });choose(active);
+    document.getElementById('path-prev').setAttribute('aria-label',tr('Previous experiences','Experiências anteriores'));
+    document.getElementById('path-next').setAttribute('aria-label',tr('Next experiences','Próximas experiências'));
+    mount.setAttribute('aria-label',tr('Career timeline','Trajetória profissional'));
   }
   render();
   const prev=document.getElementById('path-prev'),next=document.getElementById('path-next');
@@ -127,5 +142,5 @@ function lab(){
   document.getElementById('lab-lang').addEventListener('click',()=>{document.documentElement.lang=lang()==='pt'?'en':'pt';render()});
   render();if('ResizeObserver' in window)new ResizeObserver(geometry).observe(graph);else window.addEventListener('resize',geometry);window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(map[id]&&id!==active)choose(id,false)});
 }
-timeline();lab();
+timeline().catch(error=>{console.error('Career timeline:',error);const m=document.getElementById('timeline-carousel');if(m)m.textContent=tr('Unable to load career history. Please refresh.','Não foi possível carregar a trajetória. Atualize a página.');});lab();
 })();
