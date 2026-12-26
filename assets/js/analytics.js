@@ -157,7 +157,8 @@
 		// appear after this script runs and are rebuilt on a language switch.
 		// Nothing here may hold a reference to an individual card: views are
 		// re-scanned as slides appear, and interaction is delegated.
-		var TOTAL_ITEMS = 11;
+		// Count the restored career milestones dynamically, including future changes.
+		var TOTAL_ITEMS = 0;
 		var maxTimelineDepth = 0;
 		var maxItemSeen = 0;
 
@@ -193,7 +194,8 @@
 						maxItemSeen = position;
 						// Reach through the timeline, now that there is no
 						// scrollLeft to measure.
-						maxTimelineDepth = Math.round((maxItemSeen / TOTAL_ITEMS) * 100);
+						TOTAL_ITEMS = document.querySelectorAll('#timeline-carousel [data-carousel-slide]').length;
+						maxTimelineDepth = TOTAL_ITEMS ? Math.min(100, Math.round((maxItemSeen / TOTAL_ITEMS) * 100)) : 0;
 					}
 					track("timeline_item_view", {
 						item_id: id,
