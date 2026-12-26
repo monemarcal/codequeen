@@ -11,22 +11,19 @@
 
 export const TIMELINE_ITEMS = [
 	{
-		id: "2025",
-		title: { pt: "2025 — Sr. Product Manager · RecargaPay", en: "2025 — Sr. Product Manager · RecargaPay" },
-		body: { pt: "Liderança de produtos digitais com foco em integrações complexas, estratégias regulatórias e soluções centradas no usuário, especialmente no ecossistema financeiro e de pagamentos.", en: "Leadership of digital products focused on complex integrations, regulatory strategies, and user-centered solutions, especially in the financial and payments ecosystem." },
-		tags: { pt: "Fintech · Estratégia de Produto · Inovação Regulada · Digital Wallet · C-Level Alignment", en: "Fintech · Product Strategy · Regulated Innovation · Digital Wallet · C-Level Alignment" }
-	},
-	{
-		id: "2022–2025",
-		title: { pt: "2022–2025 — Biz Dev Products Manager · RecargaPay", en: "2022–2025 — Biz Dev Products Manager · RecargaPay" },
-		body: { pt: "Responsável por orquestrar projetos de alto impacto envolvendo novas fontes de receita, negociação com parceiros, estruturação de jornadas digitais e uso intensivo de dados para suportar decisões de negócio.", en: "Responsible for orchestrating high-impact projects involving new revenue streams, partner negotiations, structuring digital journeys, and intensive use of data to support business decisions." },
-		tags: { pt: "Product-Led Growth · APIs · Operações Financeiras · Negociação Estratégica · Go-to-Market", en: "Product-Led Growth · APIs · Financial Operations · Strategic Negotiation · Go-to-Market" }
-	},
-	{
-		id: "2019–2022",
-		title: { pt: "2019–2022 — Product Owner · RecargaPay", en: "2019–2022 — Product Owner · RecargaPay" },
-		body: { pt: "Atuação full-cycle na liderança de verticais de produtos como seguros, gás e transporte, conectando visão estratégica ao delivery técnico em ambientes de inovação contínua.", en: "Full-cycle role leading product verticals such as insurance, gas, and transport, connecting strategic vision to technical delivery in continuous innovation environments." },
-		tags: { pt: "Growth Hacking · Multivertical App · Digital Expansion · Design Thinking · Ciclo de Vida do Produto", en: "Growth Hacking · Multivertical App · Digital Expansion · Design Thinking · Product Lifecycle" }
+		"id": "2019–Presente",
+		"title": {
+			"pt": "Abr 2019–Presente — Senior Manager | Business Development & Products · RecargaPay",
+			"en": "Apr 2019–Present — Senior Manager | Business Development & Products · RecargaPay"
+		},
+		"body": {
+			"pt": "Desde que ingressou na RecargaPay em abril de 2019, evoluiu de Product Analyst a Senior Manager, ampliando seu escopo à medida que a fintech se transformava em uma instituição financeira regulada.\n\nConecta estratégia de negócio, produto e tecnologia à execução de iniciativas corporativas complexas, alinhando lideranças executivas, times multidisciplinares e parceiros estratégicos para gerar valor ao negócio e aos clientes.\n\nSua atuação abrange infraestrutura financeira regulada (SCFI), investimentos, seguros, pagamentos instantâneos (Pix), mobilidade, serviços de energia e utilities, além da preparação para a Reforma Tributária brasileira. Incorpora IA e tecnologias emergentes para aprimorar a tomada de decisão e a execução, equilibrando crescimento, experiência do cliente e conformidade regulatória.",
+			"en": "Since joining RecargaPay in April 2019, Simone has progressed from Product Analyst to Senior Manager, expanding her scope as the company evolved from a fast-growing fintech into a regulated financial institution.\n\nShe connects business strategy, product and technology with enterprise execution, aligning executive stakeholders, cross-functional teams and strategic partners to deliver business and customer value.\n\nHer work spans regulated financial infrastructure (SCFI), investments, insurance, instant payments (Pix), mobility, energy and utility services, and Brazil's Tax Reform readiness. She leverages AI and emerging technologies to improve decision-making and execution while balancing growth, customer experience and regulatory compliance."
+		},
+		"tags": {
+			"pt": "Estratégia de Negócios · Produto · Tecnologia · Liderança Corporativa · Fintech · Inovação Regulada · IA",
+			"en": "Business Strategy · Product · Technology · Enterprise Leadership · Fintech · Regulated Innovation · AI"
+		}
 	},
 	{
 		id: "2024–Presente",
