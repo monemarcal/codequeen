@@ -191,53 +191,85 @@ nav.navbar.bootsnav .navbar-toggle i{color: #d92cf9;}
     align-items: center;
     justify-content: center;
     position:relative;
-    background:url(../images/about/7gFkeF19.jpeg)no-repeat;
-    background-size:cover;
-    background-position: center;
+    isolation:isolate;
+    overflow:hidden;
+    background:#100d20 url(../images/about/hero-fluid.jpg) center/cover no-repeat;
     height:890px;
+}
+.welcome-hero .hero-motion {
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center;
+    pointer-events:none;
+    z-index:0;
 }
 .welcome-hero:before{
     position:absolute;
-    content: " ";
-    top:0;
-    left:0;
-    background:rgba(31,44,108,.65);
-    width:100%;
-    height:100%;
+    content:"";
+    inset:0;
+    background:linear-gradient(180deg,rgba(11,9,22,.26),rgba(11,9,22,.16) 62%,rgba(11,9,22,.4));
+    z-index:1;
+    pointer-events:none;
 }
 
 /*.header-text-area*/
 .header-text h1, .header-text h2 {
-    color: #fff;
-    font-size: clamp(20px, 5vw, 33px);
-    font-weight: 700;
-    text-transform: uppercase;
-    line-height: 1.5;
+    color:#fff;
+    font-family:'Inter','Helvetica Neue',Arial,sans-serif;
+    font-size:clamp(22px,3vw,40px);
+    font-weight:300;
+    letter-spacing:.055em;
+    text-transform:uppercase;
+    line-height:1.48;
 }
-
-/* The subject's face sits between roughly 18% and 45% of the photo, and her
-   neck ends near 59% of it. Centring the copy laid it across her face, so the
-   block is anchored below that line instead. Expressed as a percentage of the
-   hero's height so it holds at every breakpoint, and .container keeps its own
-   Bootstrap width. */
 .welcome-hero .container {
-    position: absolute;
-    top: 60%;
-    left: 50%;
-    transform: translateX(-50%);
-    /* Absolute positioning makes .container shrink to its content, and
-       Bootstrap only gives it an explicit width from 768px up -- without this
-       the copy collapsed into a ~150px column on phones. */
-    width: 100%;
+    position:absolute;
+    top:35%;
+    left:50%;
+    transform:translateX(-50%);
+    width:100%;
+    z-index:2;
 }
-.header-text h1 span, .header-text h2 span {color: #E00966;}
+.header-text h1 .lang-block, .header-text h2 .lang-block {color:#fff;}
 .header-text p {
-    color: #fff;
-    font-size: 13px;
-    font-weight: 300;
-    text-transform: uppercase;
-    margin: 15px 0 35px;
-    letter-spacing: 1px;
+    color:#fff;
+    font-family:'Inter','Helvetica Neue',Arial,sans-serif;
+    font-size:12px;
+    font-weight:300;
+    text-transform:uppercase;
+    margin:25px 0 35px;
+    letter-spacing:.18em;
+}
+.hero-motion-toggle {
+    position:absolute;
+    bottom:24px;
+    right:24px;
+    z-index:3;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:11px 15px;
+    border:1px solid rgba(255,255,255,.36);
+    border-radius:24px;
+    color:#fff;
+    background:rgba(14,11,29,.6);
+    font:400 12px/1.25 'Inter','Helvetica Neue',Arial,sans-serif;
+    cursor:pointer;
+}
+.hero-motion-toggle[hidden] {display:none;}
+.hero-motion-toggle:focus-visible {outline:2px solid #FF93C4;outline-offset:3px;}
+.hero-motion-icon {font-size:12px;}
+@media (max-width:767px) {
+    .welcome-hero .container {top:30%;padding-inline:18px;}
+    .header-text h1 {font-size:clamp(19px,5.3vw,27px);letter-spacing:.035em;line-height:1.55;}
+    .header-text p {font-size:10px;letter-spacing:.13em;}
+    .hero-motion-toggle {bottom:18px;right:18px; min-height:44px;}
+}
+@media (max-height:500px) and (orientation:landscape) {
+    .welcome-hero .container {top:25%;}
 }
 .header-text a {
     width: 200px;

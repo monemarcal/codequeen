@@ -45,7 +45,7 @@
   </script>
 
   <link href="https://fonts.googleapis.com/css?family=Poppins:100,200,300,400,500,600,700,800,900&subset=devanagari,latin-ext" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <title>Simone Marçal | Business, Product &amp; Technology Executive</title>
   <meta name="description" content="Simone Marçal — executive in digital products, fintech, payments, technology and strategic programs, connecting business, innovation, data and people.">
   <meta name="author" content="Simone Marçal">
@@ -157,22 +157,30 @@
   </header>
 
   <section id="welcome-hero" class="welcome-hero">
+    <video id="hero-motion" class="hero-motion" muted playsinline loop preload="none"
+      poster="assets/images/about/hero-fluid.jpg" data-src="assets/images/about/hero-fluid.mp4"
+      aria-hidden="true" tabindex="-1"></video>
+    <button type="button" class="hero-motion-toggle" id="hero-motion-toggle" hidden>
+      <span class="hero-motion-icon" aria-hidden="true">Ⅱ</span>
+      <span class="lang-block lang-en active">Pause motion</span>
+      <span class="lang-block lang-pt">Pausar movimento</span>
+    </button>
     <div class="container">
       <div class="row">
         <div class="col-md-12 text-center">
           <div class="header-text">
             <h1 id="hero-heading">
               <span class="lang-block lang-pt">
-                <span style="color:#E00966">Propósito</span> lidera.<br>
-                <span style="color:#E00966">Dados</span> e <span style="color:#E00966">análise</span> embasam decisões.<br>
-                <span style="color:#E00966">Tecnologia</span> habilita o como.<br>
-                <span style="color:#E00966">Pessoas</span> permanecem no centro.
+                <span style="color:#FF93C4">Propósito</span> lidera.<br>
+                <span style="color:#FF93C4">Dados</span> e <span style="color:#FF93C4">análise</span> embasam decisões.<br>
+                <span style="color:#FF93C4">Tecnologia</span> habilita o como.<br>
+                <span style="color:#FF93C4">Pessoas</span> permanecem no centro.
               </span>
               <span class="lang-block lang-en active">
-                <span style="color:#E00966">Purpose</span> leads.<br>
-                <span style="color:#E00966">Data</span> and <span style="color:#E00966">analysis</span> ground decisions.<br>
-                <span style="color:#E00966">Technology</span> enables the how.<br>
-                <span style="color:#E00966">People</span> remain at the center.
+                <span style="color:#FF93C4">Purpose</span> leads.<br>
+                <span style="color:#FF93C4">Data</span> and <span style="color:#FF93C4">analysis</span> ground decisions.<br>
+                <span style="color:#FF93C4">Technology</span> enables the how.<br>
+                <span style="color:#FF93C4">People</span> remain at the center.
               </span>
             </h1>
             <p>simone marçal - creative thinker</p>
@@ -270,6 +278,44 @@
 
     // Ensure EN is active on load
     applyLang('en');
+
+    // Decorative, silent video: respect reduced motion and expose a pause control.
+    (function () {
+      var video = document.getElementById('hero-motion');
+      var control = document.getElementById('hero-motion-toggle');
+      var preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var en = control.querySelector('.lang-en');
+      var pt = control.querySelector('.lang-pt');
+      var icon = control.querySelector('.hero-motion-icon');
+
+      function syncControl() {
+        var playing = !video.paused && !video.ended;
+        icon.textContent = playing ? 'Ⅱ' : '▶';
+        en.textContent = playing ? 'Pause motion' : 'Play motion';
+        pt.textContent = playing ? 'Pausar movimento' : 'Reproduzir movimento';
+      }
+      function playMotion() {
+        if (!video.hasAttribute('src')) video.src = video.dataset.src;
+        video.muted = true;
+        video.play().catch(syncControl);
+      }
+      video.addEventListener('play', syncControl);
+      video.addEventListener('pause', syncControl);
+      video.addEventListener('error', syncControl);
+      control.addEventListener('click', function () {
+        if (video.paused) playMotion();
+        else video.pause();
+      });
+      function applyPreference() {
+        if (preference.matches) video.pause();
+        else playMotion();
+        syncControl();
+      }
+      if (preference.addEventListener) preference.addEventListener('change', applyPreference);
+      else if (preference.addListener) preference.addListener(applyPreference);
+      control.hidden = false;
+      applyPreference();
+    })();
   </script>
   <script type="module" src="assets/js/timeline-carousel.js"></script>
   <script src="assets/js/analytics.js"></script>
