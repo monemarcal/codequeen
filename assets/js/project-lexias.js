@@ -30,7 +30,7 @@ async function timeline(){
   function choose(id){
     active=id;const p=careerMap[id],v=parts(p);
     buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));
-    detail.replaceChildren(el('div','lexia-meta',v.period+(v.company?' · '+v.company:'')),el('h3','lexia-title',v.role),el('p','lexia-description',p.body[lang()]));
+    detail.replaceChildren(el('div','lexia-meta',v.period),el('div','path-company-heading',v.company),el('h3','lexia-title',v.role),el('p','lexia-description',p.body[lang()]));
     const tags=el('div','lexia-tags');p.tags[lang()].split(' · ').forEach(t=>tags.append(el('span','',t)));detail.append(tags);
     positionDetail();
   }
@@ -39,7 +39,7 @@ async function timeline(){
     mount.replaceChildren();buttons=[];
     career.forEach(p=>{const v=parts(p),item=el('article','path-milestone');item.dataset.carouselSlide=p.id;
       const b=el('button','path-node');b.type='button';b.dataset.id=p.id;b.setAttribute('aria-pressed','false');
-      b.append(el('i','path-dot'),el('span','path-date',v.period),el('span','path-name',v.role),el('span','path-context',v.company));
+      b.append(el('i','path-dot'),el('span','path-date',v.period),el('span','path-context',v.company),el('span','path-name',v.role));
       b.addEventListener('click',()=>choose(p.id));buttons.push(b);item.append(el('h3','path-sr-title',p.title[lang()]),b);mount.append(item);
     });choose(active);
     document.getElementById('path-prev').setAttribute('aria-label',tr('Previous experiences','Experiências anteriores'));
