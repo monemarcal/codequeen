@@ -246,6 +246,26 @@
       #timeline.project-path .path-name {font-size:20px;}
       #timeline.project-path .path-node {gap:6px;padding-block:16px;}
     }
+
+    /* Editorial invitation to the Lab, not a competing hero headline. */
+    .hero-manifesto .header-text .hero-lab-link {
+      display:inline-flex;align-items:center;gap:10px;width:auto;height:auto;
+      margin:22px 0 0;padding:6px 0 8px;min-height:44px;box-sizing:border-box;
+      color:#ff93c4;background:transparent;box-shadow:none;text-decoration:none;
+      border:0;border-bottom:1px solid #ff93c46b;border-radius:0;
+      text-transform:none;letter-spacing:0;font:400 15px/1.5 Inter,'Helvetica Neue',Arial,sans-serif;
+    }
+    .hero-manifesto .header-text .hero-lab-link:hover,
+    .hero-manifesto .header-text .hero-lab-link:focus-visible {
+      color:#ffe0f0;background:transparent;box-shadow:none;border:0;border-bottom:1px solid #ffe0f0;
+    }
+    .hero-manifesto .hero-lab-arrow {font-size:18px;line-height:1;}
+    .hero-manifesto .hero-lab-link + .hero-signature {margin-top:22px;}
+    #timeline.project-path .lexia-description {white-space:pre-line;}
+    @media(max-width:767px) {
+      .hero-manifesto .header-text .hero-lab-link {margin-top:18px;font-size:15px;}
+      .hero-manifesto .hero-lab-link + .hero-signature {margin-top:18px;}
+    }
   </style>
 </head>
 <body>
@@ -306,6 +326,10 @@
                 <span class="manifesto-final">People remain at the center.</span>
               </span>
             </h1>
+            <a class="hero-lab-link lab-entry" href="lab.html">
+              <span class="lang-block lang-en active">Explore my digital lab</span><span class="lang-block lang-pt">Explore meu laboratório digital</span>
+              <span aria-hidden="true" class="hero-lab-arrow">↗</span>
+            </a>
             <div class="hero-signature">Simone Marçal — Creative thinker</div>
           </div>
         </div>
@@ -449,7 +473,7 @@
       applyPreference();
     })();
   </script>
-  <script src="assets/js/project-lexias.js?v=5"></script>
-  <script src="assets/js/analytics.js"></script>
+  <script src="assets/js/project-lexias.js?v=6"></script>
+  <script src="assets/js/analytics.js?v=2"></script>
 </body>
 </html>
