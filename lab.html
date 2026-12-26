@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Digital Lab | Simone Marçal</title>
+<meta name="description" content="Explore the connections between Simone Marçal's projects in design, business, product, technology and leadership.">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://www.simonemarcal.com/lab.html">
+<link rel="shortcut icon" href="assets/logo/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/project-lexias.css">
+  <!-- Google tag (gtag.js) — GA4 property G-K6S4FL1T02 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K6S4FL1T02"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+
+    // Analytics only: no advertising signals are collected on this site.
+    gtag('consent', 'default', {
+      'ad_storage': 'denied',
+      'ad_user_data': 'denied',
+      'ad_personalization': 'denied',
+      'analytics_storage': 'granted'
+    });
+
+    gtag('js', new Date());
+    gtag('config', 'G-K6S4FL1T02', {
+      'send_page_view': true,
+      'page_language': document.documentElement.lang || 'en',
+      'debug_mode': /[?&]ga_debug=1/.test(window.location.search)
+    });
+  </script>
+
+</head>
+<body class="lab-page">
+<main class="lab-shell">
+  <nav class="lab-nav" aria-label="Navigation"><a href="index.html" id="lab-back">← Home</a><a href="index.html" class="brand">MARÇAL</a><button type="button" id="lab-lang" class="lab-toggle" aria-label="Switch language">PT</button></nav>
+  <header><h1>My Digital Lab.</h1><p id="lab-intro" class="lab-intro">Explore projects through their connections.</p></header>
+  <section id="lab-graph" aria-label="Interactive project connections"><svg aria-hidden="true"></svg><div class="lab-nodes"></div></section>
+  <section id="lab-detail" class="lexia-detail" aria-live="polite"></section>
+  <noscript>JavaScript is required to explore the project network.</noscript>
+</main>
+<script src="assets/js/project-lexias.js"></script>
+</body></html>
