@@ -122,7 +122,7 @@ function lab(){
   }
   function render(){nodes.replaceChildren();buttons={};centers={};offsets={};layout.forEach(id=>{const b=el('button','lab-node'+(id==='hub'?' lab-hub':id==='academy'?' lab-academy':''));b.type='button';b.dataset.id=id;b.setAttribute('aria-pressed','false');b.append(el('i','lab-dot'),el('span','lab-name',id==='hub'?'My Digital Lab':name(map[id])));if(id!=='hub')b.append(el('small','lab-context',map[id][2]));b.addEventListener('click',()=>choose(id==='hub'?'wallet':id,true));nodes.append(b);buttons[id]=b});
     document.getElementById('lab-intro').textContent=tr('Explore projects through their connections.','Explore projetos por suas conexões.');
-    document.getElementById('lab-back').textContent=tr('← Home','← Início');document.getElementById('lab-lang').textContent=tr('PT','EN');makeEdges();geometry();choose(active,false);syncMotion();
+    document.getElementById('lab-back').textContent='MARÇAL';document.getElementById('lab-back').setAttribute('aria-label',tr('Marçal — home','Marçal — início'));document.getElementById('lab-lang').textContent=tr('PT','EN');makeEdges();geometry();choose(active,false);syncMotion();
   }
   document.getElementById('lab-lang').addEventListener('click',()=>{document.documentElement.lang=lang()==='pt'?'en':'pt';render()});
   render();if('ResizeObserver' in window)new ResizeObserver(geometry).observe(graph);else window.addEventListener('resize',geometry);window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(map[id]&&id!==active)choose(id,false)});
