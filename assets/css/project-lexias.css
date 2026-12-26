@@ -75,3 +75,49 @@
  .lab-context {display:none;}
 }
 @media(prefers-reduced-motion:reduce){.lab-page *,#timeline.project-path *{animation:none!important;transition:none!important;}}
+
+/* My Digital Lab: a living constellation, independent of My Path. */
+.lab-page .lab-motion {
+  display:inline-flex;align-items:center;gap:8px;margin-top:17px;
+  padding:9px 14px;border:1px solid #cbb6ff35;border-radius:24px;
+  color:var(--lab-muted);background:#100d1c80;font:400 12px/1.4 Inter,Arial,sans-serif;
+  cursor:pointer;min-height:44px;
+}
+.lab-page .lab-motion::before {content:'';width:7px;height:7px;border:1px solid var(--lab-violet);border-radius:50%;background:var(--lab-violet);box-shadow:0 0 10px #a897ea7a;}
+.lab-page .lab-motion[aria-pressed=false]::before {background:transparent;box-shadow:none;}
+.lab-page .lab-motion:hover,.lab-page .lab-motion:focus-visible {border-color:var(--lab-pink);color:var(--lab-pink);}
+#lab-graph.lab-living {background:radial-gradient(ellipse at 49% 42%,#201730 0%,#14101f 55%,#100d1c 83%);overflow:hidden;}
+#lab-graph.lab-living::before,#lab-graph.lab-living::after {
+  content:'';position:absolute;z-index:-2;pointer-events:none;
+  width:85%;height:77%;left:9%;top:9%;opacity:.68;filter:blur(40px);
+  background:radial-gradient(ellipse at 24% 27%,#7c3fc744 0%,transparent 45%),
+             radial-gradient(ellipse at 72% 55%,#ec5eaa32 0%,transparent 49%),
+             radial-gradient(ellipse at 36% 75%,#7c6be73e 0%,transparent 44%);
+  animation:lab-aurora 14s ease-in-out infinite alternate;
+}
+#lab-graph.lab-living::after {left:0;top:16%;opacity:.35;animation-duration:19s;animation-direction:alternate-reverse;animation-delay:-7s;}
+#lab-graph.lab-living.motion-paused::before,#lab-graph.lab-living.motion-paused::after {animation-play-state:paused;}
+@keyframes lab-aurora {0%{transform:translate(-6%,-5%) rotate(-8deg) scale(.94)}100%{transform:translate(10%,8%) rotate(10deg) scale(1.17)}}
+.lab-living .lab-node {will-change:transform;}
+.lab-living .lab-edge {stroke:#c2a4ff;opacity:.18;stroke-width:1.15;}
+.lab-living .lab-edge.active {stroke:#ff93c4;opacity:.68;stroke-width:1.5;}
+.lab-living .lab-pulse {fill:none;stroke:#ffe1f1;stroke-width:2.5;stroke-linecap:round;opacity:0;stroke-dasharray:4 124;pointer-events:none;}
+.lab-living .lab-pulse.active {opacity:.9;animation:lab-pulses 5.5s linear infinite;filter:drop-shadow(0 0 4px #ff93c4);}
+@keyframes lab-pulses {to{stroke-dashoffset:-128;}}
+.lab-living .lab-dot {animation:lab-breathe 5s ease-in-out infinite alternate;}
+.lab-living .lab-node:nth-child(3n) .lab-dot {animation-delay:-2s;}
+.lab-living .lab-node:nth-child(3n+1) .lab-dot {animation-delay:-4s;}
+.lab-living .lab-node[aria-pressed=true] .lab-dot,.lab-living .lab-hub .lab-dot {animation:none;}
+@keyframes lab-breathe {from{box-shadow:0 0 0 4px #a897ea13,0 0 13px #a897ea70;}to{box-shadow:0 0 0 9px #a897ea12,0 0 25px #a897ea90;}}
+.lab-living.motion-paused .lab-pulse {opacity:0;animation-play-state:paused;}
+.lab-living.motion-paused .lab-dot {animation-play-state:paused;}
+@media (max-width:767px) {
+ #lab-graph.lab-living {margin-top:20px;}
+ .lab-living .lab-node {min-height:113px;}
+ .lab-living .lab-name {text-wrap:balance;}
+ #lab-graph.lab-living::before,#lab-graph.lab-living::after {filter:blur(26px);}
+}
+@media (prefers-reduced-motion:reduce) {
+  .lab-living .lab-pulse,.lab-living .lab-dot,#lab-graph.lab-living::before,#lab-graph.lab-living::after {animation:none!important;}
+  .lab-living .lab-pulse {opacity:0!important;}
+}
