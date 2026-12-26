@@ -221,6 +221,31 @@
       .hero-manifesto .manifesto-final { font-size: 42px; }
       .hero-manifesto .manifesto-middle { margin-bottom: 24px; }
     }
+
+    /* My Path: employer and role share the visual hierarchy. */
+    #timeline.project-path .path-context {
+      font-size: clamp(18px, 1.55vw, 22px);
+      line-height: 1.2; font-weight: 500; color: #f5f3f7;
+      letter-spacing: -.025em; 
+    }
+    #timeline.project-path .path-name {
+      font-size: 21px; line-height: 1.26; font-weight: 300; color: #d8d1e5;
+      letter-spacing: -.025em;
+    }
+    #timeline.project-path .path-node[aria-pressed="true"] .path-context {color:#ff93c4;}
+    #timeline.project-path .path-node[aria-pressed="true"] .path-name {color:#f5f3f7;}
+    #timeline.project-path .path-company-heading {
+      color: #ff93c4; font: 400 clamp(23px, 2.6vw, 34px)/1.15 Inter, Arial, sans-serif;
+      letter-spacing: -.034em;
+    }
+    #timeline.project-path #path-detail .lexia-title {
+      font-size: clamp(28px, 3.4vw, 42px) !important; 
+    }
+    @media(max-width:767px) {
+      #timeline.project-path .path-context {font-size:20px;}
+      #timeline.project-path .path-name {font-size:20px;}
+      #timeline.project-path .path-node {gap:6px;padding-block:16px;}
+    }
   </style>
 </head>
 <body>
@@ -424,7 +449,7 @@
       applyPreference();
     })();
   </script>
-  <script src="assets/js/project-lexias.js?v=4"></script>
+  <script src="assets/js/project-lexias.js?v=5"></script>
   <script src="assets/js/analytics.js"></script>
 </body>
 </html>
