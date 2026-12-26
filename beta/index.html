@@ -1,0 +1,301 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Preview build: analytics disabled to protect production metrics. -->
+
+  <!-- My Path carousel: @tgoliveira/horizontal-carousel and its React peers.
+       This site has no bundler, so the bare specifiers its ESM build imports
+       are resolved here. ?external=react,react-dom keeps a single React copy.
+       The trailing-slash entries matter: the package's build imports
+       react/jsx-runtime, which a bare "react" mapping alone cannot resolve. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@19.2.4",
+      "react/": "https://esm.sh/react@19.2.4/",
+      "react-dom": "https://esm.sh/react-dom@19.2.4",
+      "react-dom/": "https://esm.sh/react-dom@19.2.4/",
+      "@tgoliveira/horizontal-carousel": "https://esm.sh/@tgoliveira/horizontal-carousel@0.1.1?external=react,react-dom"
+    }
+  }
+  </script>
+
+  <link href="https://fonts.googleapis.com/css?family=Poppins:100,200,300,400,500,600,700,800,900&subset=devanagari,latin-ext" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <title>Simone Marçal | Beta preview</title>
+  <meta name="description" content="Simone Marçal — executive in digital products, fintech, payments, technology and strategic programs, connecting business, innovation, data and people.">
+  <meta name="author" content="Simone Marçal">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Simone Marçal">
+  <meta property="og:title" content="Simone Marçal | Business, Product &amp; Technology Executive">
+  <meta property="og:description" content="Simone Marçal — executive in digital products, fintech, payments, technology and strategic programs, connecting business, innovation, data and people.">
+  <meta property="og:url" content="https://www.simonemarcal.com/">
+  <meta property="og:image" content="https://www.simonemarcal.com/assets/images/about/7gFkeF19.jpeg">
+  <meta property="og:image:width" content="1920">
+  <meta property="og:image:height" content="800">
+  <meta property="og:image:alt" content="Contemporary architecture with converging walkways and people collaborating">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Simone Marçal | Business, Product &amp; Technology Executive">
+  <meta name="twitter:description" content="Simone Marçal — executive in digital products, fintech, payments, technology and strategic programs, connecting business, innovation, data and people.">
+  <meta name="twitter:image" content="https://www.simonemarcal.com/assets/images/about/7gFkeF19.jpeg">
+  <meta name="twitter:image:alt" content="Contemporary architecture with converging walkways and people collaborating">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "url": "https://www.simonemarcal.com/",
+  "mainEntity": {
+    "@type": "Person",
+    "@id": "https://www.simonemarcal.com/#simone-marcal",
+    "name": "Simone Marçal",
+    "url": "https://www.simonemarcal.com/",
+    "jobTitle": "Business, Product & Technology Executive",
+    "description": "Simone Marçal — executive in digital products, fintech, payments, technology and strategic programs, connecting business, innovation, data and people."
+  }
+}
+  </script>
+  <link rel="shortcut icon" type="image/icon" href="/assets/logo/favicon.png"/>
+  <link rel="stylesheet" href="/assets/css/font-awesome.min.css">
+  <link rel="stylesheet" href="/assets/css/flaticon.css">
+  <link rel="stylesheet" href="/assets/css/animate.css">
+  <link rel="stylesheet" href="/assets/css/owl.carousel.min.css">
+  <link rel="stylesheet" href="/assets/css/owl.theme.default.min.css">
+  <link rel="stylesheet" href="/assets/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/assets/css/bootsnav.css">
+  <link rel="stylesheet" href="/beta/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/responsive.css">
+  <style>
+    .lang-toggle-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; border: 2px solid #E00966; color: #E00966;
+      font-size: 13px; font-weight: 600; font-family: 'Poppins', sans-serif;
+      padding: 6px 14px; border-radius: 20px; cursor: pointer;
+      transition: all 0.3s ease; text-transform: uppercase;
+      letter-spacing: 0.5px; margin-top: 28px; line-height: 1;
+    }
+    .lang-toggle-btn:hover { background: #E00966; color: #fff; }
+    /* Inside the collapsed menu the button needs a finger-sized target.
+       This lives here rather than in responsive.css because this block is
+       parsed after it and would otherwise win. */
+    @media screen and (max-width: 992px) {
+      .lang-toggle-btn {
+        margin-top: 10px; padding: 12px 20px; min-height: 44px;
+      }
+    }
+    .timeline-hint {
+      display: flex; align-items: center; justify-content: flex-end;
+      padding: 0 24px 12px 24px;
+    }
+    .timeline-hint-arrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #fff; border: 1px solid #e0e0e0; border-radius: 20px;
+      padding: 6px 14px; box-shadow: 0 2px 8px rgba(0,0,0,.07);
+      font-size: 13px; color: #E00966; font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      animation: hintPulse 2.5s ease-in-out infinite;
+    }
+    .arrow-icon { animation: arrowBounce 1.2s ease-in-out infinite; display: inline-block; }
+    @keyframes arrowBounce { 0%,100%{transform:translateX(0)} 50%{transform:translateX(6px)} }
+    @keyframes hintPulse { 0%,100%{opacity:1} 50%{opacity:.55} }
+    @media screen and (max-width:768px) { .timeline-hint { display: none; } }
+    .lang-block { display: none; }
+    .lang-block.active { display: block; }
+    span.lang-block.active { display: inline; }
+  </style>
+</head>
+<body>
+  <header class="top-area">
+    <div class="header-area">
+      <nav class="navbar navbar-default bootsnav navbar-fixed dark no-background">
+        <div class="container">
+          <div class="navbar-header">
+            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar-menu">
+              <i class="fa fa-bars"></i>
+            </button>
+            <a class="navbar-brand" href="/beta/">MARÇAL</a>
+          </div>
+          <div class="collapse navbar-collapse menu-ui-design" id="navbar-menu">
+            <ul class="nav navbar-nav navbar-right" data-in="fadeInDown" data-out="fadeOutUp">
+              <li class="smooth-menu active"></li>
+              <li class="smooth-menu"><a href="#timeline">[My Digital Lab]</a></li>
+              <li class="smooth-menu">
+                <button class="lang-toggle-btn" onclick="toggleLang()" id="lang-btn">PT</button>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+    </div>
+    <div class="clearfix"></div>
+  </header>
+
+  <section id="welcome-hero" class="welcome-hero">
+    <video id="hero-motion" class="hero-motion" muted playsinline loop preload="none"
+      poster="/beta/assets/images/about/hero-fluid.jpg" data-src="/beta/assets/images/about/hero-fluid.mp4"
+      aria-hidden="true" tabindex="-1"></video>
+    <button type="button" class="hero-motion-toggle" id="hero-motion-toggle" hidden>
+      <span class="hero-motion-icon" aria-hidden="true">Ⅱ</span>
+      <span class="lang-block lang-en active">Pause motion</span>
+      <span class="lang-block lang-pt">Pausar movimento</span>
+    </button>
+    <div class="container">
+      <div class="row">
+        <div class="col-md-12 text-center">
+          <div class="header-text">
+            <h1 id="hero-heading">
+              <span class="lang-block lang-pt">
+                <span style="color:#FF93C4">Propósito</span> lidera.<br>
+                <span style="color:#FF93C4">Dados</span> e <span style="color:#FF93C4">análise</span> embasam decisões.<br>
+                <span style="color:#FF93C4">Tecnologia</span> habilita o como.<br>
+                <span style="color:#FF93C4">Pessoas</span> permanecem no centro.
+              </span>
+              <span class="lang-block lang-en active">
+                <span style="color:#FF93C4">Purpose</span> leads.<br>
+                <span style="color:#FF93C4">Data</span> and <span style="color:#FF93C4">analysis</span> ground decisions.<br>
+                <span style="color:#FF93C4">Technology</span> enables the how.<br>
+                <span style="color:#FF93C4">People</span> remain at the center.
+              </span>
+            </h1>
+            <p>simone marçal - creative thinker</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="section-heading text-center">
+      <h2>
+        <span class="lang-block lang-pt">QUEM SOU EU?</span>
+        <span class="lang-block lang-en active">WHO AM I?</span>
+      </h2>
+    </div>
+    <div class="container">
+      <div class="about-content">
+        <div class="row"><div class=""><div class="single-about-txt">
+          <h3>
+            <span class="lang-block lang-pt">
+              Simone Marçal é uma executiva na interseção de produtos digitais, tecnologia, dados e pessoas, liderando soluções que combinam inovação, experiência do usuário e impacto no mundo real. Com trajetória sólida em fintech, pagamentos e ambientes regulados, é reconhecida por impulsionar experiências digitais, integrações complexas e estratégias centradas no usuário.<br><br>
+              Na RecargaPay, lidera o time de Biz Dev Products, avançando a missão da empresa de entregar a melhor experiência de pagamento no Brasil. Seu trabalho conecta APIs, IA aplicada e experiências multicanal inteligentes — via apps, chatbots e agentes autônomos — combinadas com arquitetura regulatória (SCFI, IP, SCD) para escalar soluções acessíveis, conformes e centradas no ser humano.<br><br>
+              Empreendedora serial, Simone co-fundou e atuou como Chief Product Officer na FrontPay e TecleTaxi, ambas com exits bem-sucedidos após rodadas de investimento internacional. Também fundou a Blume Design, onde liderou projetos de transformação digital para organizações como Microsoft, Citibank, Mercedes-Benz, J.Safra, GPA e o Governo do Estado de São Paulo.<br><br>
+              Atualmente é Head de Produto &amp; Desenvolvimento na rede Women Leaders in Fintech e contribui ativamente para thought leadership em criptomoedas, tokenização, blockchain, Web3, APIs e inovação de alto impacto que atende necessidades humanas reais.<br><br>
+              É pós-graduada em Marketing pela ESPM e graduada em Design Digital pela Universidade Anhembi Morumbi (Laureate International Universities). Ex-professora convidada da FGV-SP, é voz frequente em discussões sobre o futuro dos produtos digitais, liderança em tecnologia e uso estratégico de dados para gerar valor.
+            </span>
+            <span class="lang-block lang-en active">
+              Simone Marçal is an executive at the intersection of digital products, technology, data, and people, leading solutions that blend innovation, user experience, and real-world impact. With a well-established track record in fintech, payments, and regulated environments, she is recognized for driving digital experiences, complex integrations, and user-centered strategies.<br><br>
+              At RecargaPay, she leads the Biz Dev Products team, advancing the company’s mission to deliver the best payment experience in Brazil. Her work bridges APIs, applied AI, and intelligent multichannel experiences — across interfaces such as apps, chatbots, and autonomous agents — combined with regulatory architecture (SCFI, IP, SCD) to scale accessible, compliant, and human-centered solutions.<br><br>
+              A serial entrepreneur, Simone co-founded and served as Chief Product Officer at FrontPay and TecleTaxi, both of which achieved successful exits following international investment rounds. She also founded Blume Design, where she led digital transformation projects for organizations such as Microsoft, Citibank, Mercedes-Benz, J.Safra, GPA, and the Government of the State of São Paulo.<br><br>
+              She currently serves as Head of Product &amp; Development at the Women Leaders in Fintech network and actively contributes to thought leadership on cryptocurrencies, tokenization, blockchain, Web3, APIs, and high-impact innovation that addresses real human needs.<br><br>
+              She holds a postgraduate degree in Marketing from ESPM and a bachelor’s degree in Digital Design from Universidade Anhembi Morumbi (Laureate International Universities). A former guest lecturer at FGV-SP, Simone is a frequent voice in discussions about the future of digital products, tech leadership, and the strategic use of data to create value.
+            </span>
+          </h3>
+        </div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="timeline" class="timeline-section">
+    <div class="section-heading text-center">
+      <h2>
+        <span class="lang-block lang-pt">Minha Trajetória</span>
+        <span class="lang-block lang-en active">My Path</span>
+      </h2>
+    </div>
+    <div class="timeline-hint">
+      <span class="timeline-hint-arrow">
+        <span class="lang-block lang-pt">arraste para ver mais</span><span class="lang-block lang-en active">drag to see more</span>
+        <span class="arrow-icon">&#8594;</span>
+      </span>
+    </div>
+    <div class="timeline-carousel-mount">
+      <div id="timeline-carousel"></div>
+    </div>
+  </section>
+
+  <footer id="footer-copyright" class="footer-copyright">
+    <div class="container"><div class="hm-footer-copyright text-center">
+      <p>&copy; copyright Simone Marçal by Blume Design</p>
+    </div></div>
+    <div id="scroll-Top"><div class="return-to-top"><i class="fa fa-angle-up" id="scroll-top"></i></div></div>
+  </footer>
+
+  <script src="/assets/js/jquery.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.8.3/modernizr.min.js"></script>
+  <script src="/assets/js/bootstrap.min.js"></script>
+  <script src="/assets/js/bootsnav.js"></script>
+  <script src="/assets/js/jquery.sticky.js"></script>
+  <script src="/assets/js/progressbar.js"></script>
+  <script src="/assets/js/jquery.appear.js"></script>
+  <script src="/assets/js/owl.carousel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script>
+  <script src="/assets/js/custom.js"></script>
+  <script>
+    var currentLang = 'en';
+
+    function toggleLang() {
+      currentLang = currentLang === 'pt' ? 'en' : 'pt';
+      applyLang(currentLang);
+    }
+
+    function applyLang(lang) {
+      var other = lang === 'pt' ? 'en' : 'pt';
+      document.querySelectorAll('.lang-' + lang).forEach(function(el) {
+        el.classList.add('active');
+      });
+      document.querySelectorAll('.lang-' + other).forEach(function(el) {
+        el.classList.remove('active');
+      });
+      document.getElementById('lang-btn').textContent = lang === 'pt' ? 'EN' : 'PT';
+      document.documentElement.lang = lang;
+    }
+
+    // Ensure EN is active on load
+    applyLang('en');
+
+    // Decorative, silent video: respect reduced motion and expose a pause control.
+    (function () {
+      var video = document.getElementById('hero-motion');
+      var control = document.getElementById('hero-motion-toggle');
+      var preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var en = control.querySelector('.lang-en');
+      var pt = control.querySelector('.lang-pt');
+      var icon = control.querySelector('.hero-motion-icon');
+
+      function syncControl() {
+        var playing = !video.paused && !video.ended;
+        icon.textContent = playing ? 'Ⅱ' : '▶';
+        en.textContent = playing ? 'Pause motion' : 'Play motion';
+        pt.textContent = playing ? 'Pausar movimento' : 'Reproduzir movimento';
+      }
+      function playMotion() {
+        if (!video.hasAttribute('src')) video.src = video.dataset.src;
+        video.muted = true;
+        video.play().catch(syncControl);
+      }
+      video.addEventListener('play', syncControl);
+      video.addEventListener('pause', syncControl);
+      video.addEventListener('error', syncControl);
+      control.addEventListener('click', function () {
+        if (video.paused) playMotion();
+        else video.pause();
+      });
+      function applyPreference() {
+        if (preference.matches) video.pause();
+        else playMotion();
+        syncControl();
+      }
+      if (preference.addEventListener) preference.addEventListener('change', applyPreference);
+      else if (preference.addListener) preference.addListener(applyPreference);
+      control.hidden = false;
+      applyPreference();
+    })();
+  </script>
+  <script type="module" src="/assets/js/timeline-carousel.js"></script>
+</body>
+</html>
